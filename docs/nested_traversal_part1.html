@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>nested_traversal_part1</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-code: #0f172a;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+            --accent: #06b6d4;
+            --success: #10b981;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.7; 
+            color: var(--text-primary); 
+            background: var(--bg-main);
+        }
+        
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 20px; 
+        }
+        
+        .home-btn { 
+            position: fixed; 
+            top: 20px; 
+            right: 20px; 
+            background: var(--accent);
+            color: white; 
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            text-decoration: none; 
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(6, 182, 212, 0.4);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .home-btn:hover { 
+            background: #0891b2;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(6, 182, 212, 0.5);
+        }
+        
+        .breadcrumb { 
+            background: var(--bg-card);
+            padding: 12px 0; 
+            margin-bottom: 24px; 
+            font-size: 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        
+        .breadcrumb a { 
+            color: var(--accent);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        
+        .breadcrumb a:hover { 
+            color: var(--primary);
+            text-decoration: underline;
+        }
+        
+        .content { 
+            background: var(--bg-card);
+            padding: 3rem; 
+            border-radius: 16px; 
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+        }
+        
+        .file-list { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); 
+            gap: 1.5rem; 
+            margin: 2rem 0; 
+        }
+        
+        .file-item { 
+            padding: 1.5rem; 
+            border: 1px solid var(--border);
+            border-radius: 12px; 
+            background: var(--bg-main);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .file-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .file-item:hover { 
+            transform: translateY(-4px); 
+            box-shadow: 0 8px 30px rgba(99, 102, 241, 0.3);
+            border-color: var(--primary);
+        }
+        
+        .file-item:hover::before {
+            opacity: 1;
+        }
+        
+        .file-item a { 
+            color: var(--text-primary);
+            text-decoration: none; 
+            font-weight: 600; 
+            display: block;
+            font-size: 1.1rem;
+        }
+        
+        .file-item a:hover { 
+            color: var(--primary);
+        }
+        
+        .file-type { 
+            font-size: 13px; 
+            color: var(--text-secondary);
+            margin-top: 8px; 
+            font-weight: 500;
+        }
+        
+        /* Code Blocks */
+        pre { 
+            background: var(--bg-code);
+            padding: 1.5rem; 
+            border-radius: 12px; 
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            margin: 1.5rem 0;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+        
+        pre code { 
+            background: none;
+            padding: 0;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+        
+        /* Copy Button */
+        .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+            opacity: 0.7;
+            z-index: 10;
+        }
+        
+        .copy-btn:hover {
+            opacity: 1;
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+        
+        .copy-btn.copied {
+            background: var(--success);
+        }
+        
+        pre:hover .copy-btn {
+            opacity: 1;
+        }
+        
+        /* Inline Code */
+        code { 
+            background: var(--bg-code);
+            color: #8b5cf6;
+            padding: 3px 8px; 
+            border-radius: 6px; 
+            font-size: 1.1em;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            border: 1px solid var(--border);
+        }
+        
+        /* Headings */
+        h1, h2, h3, h4, h5, h6 { 
+            color: var(--text-primary);
+            margin: 2rem 0 1rem 0;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        
+        h1 { 
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 12px;
+            margin-bottom: 1.5rem;
+        }
+        
+        h2 { 
+            font-size: 2rem;
+            color: var(--primary);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 8px;
+        }
+        
+        h3 { 
+            font-size: 1.5rem;
+            color: var(--accent);
+        }
+        
+        /* Links */
+        a { 
+            color: var(--accent);
+            transition: color 0.2s;
+        }
+        
+        a:hover { 
+            color: var(--primary);
+        }
+        
+        /* Paragraphs */
+        p {
+            margin: 1rem 0;
+            color: var(--text-secondary);
+        }
+        
+        /* Lists */
+        ul, ol {
+            margin: 1rem 0;
+            padding-left: 2rem;
+            color: var(--text-secondary);
+        }
+        
+        li {
+            margin: 0.5rem 0;
+        }
+        
+        /* Tables */
+        table { 
+            border-collapse: collapse;
+            width: 100%;
+            margin: 1.5rem 0;
+            background: var(--bg-main);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        th, td { 
+            border: 1px solid var(--border);
+            padding: 12px 16px;
+            text-align: left;
+        }
+        
+        th { 
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background: var(--bg-card);
+        }
+        
+        /* Blockquotes */
+        blockquote {
+            border-left: 4px solid var(--primary);
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            background: var(--bg-main);
+            border-radius: 0 8px 8px 0;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+        
+        /* Horizontal Rule */
+        hr {
+            border: none;
+            border-top: 2px solid var(--border);
+            margin: 2rem 0;
+        }
+        
+        .footer { 
+            text-align: center; 
+            padding: 2rem; 
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border);
+            margin-top: 3rem; 
+            font-size: 14px;
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 12px;
+            height: 12px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--bg-main);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 6px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+        
+        @media (max-width: 768px) {
+            .container { padding: 10px; }
+            .file-list { grid-template-columns: 1fr; }
+            .content { padding: 1.5rem; }
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <a href="./index.html" class="home-btn">🏠</a>
+    <div class="container">
+        <div class="breadcrumb">
+            <div style="padding: 0 20px;">
+                <a href="./index.html">🏠 Home</a>
+            </div>
+        </div>
+        <div class="content">
+            <h1 id="part-i-foundation-the-universal-pattern">Part I: Foundation - The Universal Pattern</h1>
+<h2 id="chapter-1-introduction-why-this-matters">Chapter 1: Introduction - Why This Matters</h2>
+<p>You've written this code before:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">for</span> <span class="n">root</span><span class="p">,</span> <span class="n">dirs</span><span class="p">,</span> <span class="n">files</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">walk</span><span class="p">(</span><span class="s1">&#39;/my/project&#39;</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">files</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">file</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">&#39;.py&#39;</span><span class="p">):</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">file</span><span class="p">))</span>
+</code></pre></div>
+
+<p>And you've probably written something like this:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">find_email</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="k">if</span> <span class="s1">&#39;email&#39;</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">data</span><span class="p">[</span><span class="s1">&#39;email&#39;</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="n">find_email</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">result</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">result</span>
+    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="n">find_email</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">result</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">result</span>
+    <span class="k">return</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>These look completely different. One walks through directories, the other searches nested JSON. But here's what most tutorials won't tell you: <strong>they're the same problem wearing different clothes.</strong></p>
+<h3 id="the-hidden-commonality">The Hidden Commonality</h3>
+<p>Both are asking:</p>
+<ul>
+<li>Where am I right now?</li>
+<li>What's at this location?</li>
+<li>Where can I go next?</li>
+<li>Am I done, or should I keep looking?</li>
+</ul>
+<p>Once you see this pattern, you'll recognize it everywhere:</p>
+<ul>
+<li>Parsing HTML tables with BeautifulSoup</li>
+<li>Walking an Abstract Syntax Tree to analyze code</li>
+<li>Traversing configuration files</li>
+<li>Navigating API responses</li>
+<li>Exploring database query results</li>
+</ul>
+<p>The problem isn't that these tasks are hard. The problem is that every tutorial teaches them in isolation, as if <code>os.walk()</code> and JSON recursion and DOM traversal are separate skills you have to learn from scratch each time.</p>
+<h3 id="what-youll-actually-learn">What You'll Actually Learn</h3>
+<p>This guide teaches you <strong>one mental model</strong> that works across all nested data structures. You'll learn:</p>
+<ol>
+<li><strong>How to recognize traversal problems</strong> before you start coding</li>
+<li><strong>When to use existing library features</strong> vs. when to write custom code</li>
+<li><strong>The core patterns</strong> that work regardless of data type</li>
+<li><strong>How to adapt the pattern</strong> to file systems, JSON, HTML, and code ASTs</li>
+</ol>
+<p>Most importantly, you'll learn how to explore unfamiliar structures confidently, without frantically Googling "how to get nested value from JSON" for the hundredth time.</p>
+<h3 id="who-this-guide-is-for">Who This Guide Is For</h3>
+<p>You should:</p>
+<ul>
+<li>Be comfortable with Python basics (functions, loops, dictionaries)</li>
+<li>Have seen <code>os.walk()</code> at least once, even if you don't fully understand it</li>
+<li>Know what recursion is, even if you're not great at writing it yet</li>
+<li>Have struggled with nested data before</li>
+</ul>
+<p>You don't need to be an expert. If you've ever stared at a 500-line JSON response and wondered "how do I get <em>that</em> value out?", this guide is for you.</p>
+<h3 id="how-to-use-this-guide">How to Use This Guide</h3>
+<p><strong>If you're in a hurry:</strong> Read Chapters 2-3 (the pattern and decision framework), then skip to whatever domain you're working in (JSON, HTML, or ASTs).</p>
+<p><strong>If you want mastery:</strong> Read sequentially. Each chapter builds on the last, starting simple (file systems) and progressing to complex (AST analysis).</p>
+<p><strong>If you're stuck on something specific:</strong> Start with Chapter 23's toolkit, then jump to the relevant domain chapter.</p>
+<p>The exercises are essential. Don't skip them. You can read about traversal patterns all day, but until you struggle with the design yourself—until you make the mistakes and fix them—the knowledge won't stick.</p>
+<p>Let's begin.</p>
+<hr />
+<h2 id="chapter-2-the-universal-traversal-pattern">Chapter 2: The Universal Traversal Pattern</h2>
+<p>Here's a deceptively simple piece of code:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">for</span> <span class="n">root</span><span class="p">,</span> <span class="n">dirs</span><span class="p">,</span> <span class="n">files</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">walk</span><span class="p">(</span><span class="s1">&#39;/project&#39;</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">files</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Let me ask you: where is <code>os.walk()</code> right now? What directory is it looking at?</p>
+<p>The answer changes with every iteration. That's the essence of traversal: <strong>moving through a structure, asking questions at each position.</strong></p>
+<h3 id="the-four-questions-every-traversal-answers">The Four Questions Every Traversal Answers</h3>
+<p>Every traversal—whether it's directories, JSON, HTML, or code—answers these four questions:</p>
+<h4 id="1-where-am-i">1. WHERE AM I?</h4>
+<p><em>What's my current position in the structure?</em></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># In os.walk:</span>
+<span class="n">root</span>  <span class="c1"># Current directory path</span>
+
+<span class="c1"># In JSON traversal:</span>
+<span class="n">current_dict</span>  <span class="c1"># Current dictionary or list</span>
+
+<span class="c1"># In BeautifulSoup:</span>
+<span class="n">current_tag</span>  <span class="c1"># Current HTML element</span>
+
+<span class="c1"># In Tree-sitter:</span>
+<span class="n">current_node</span>  <span class="c1"># Current AST node</span>
+</code></pre></div>
+
+<h4 id="2-whats-here">2. WHAT'S HERE?</h4>
+<p><em>What data exists at this position?</em></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># In os.walk:</span>
+<span class="n">files</span>  <span class="c1"># List of filenames in this directory</span>
+
+<span class="c1"># In JSON:</span>
+<span class="n">data</span><span class="p">[</span><span class="s1">&#39;name&#39;</span><span class="p">]</span>  <span class="c1"># Value at this key</span>
+
+<span class="c1"># In BeautifulSoup:</span>
+<span class="n">tag</span><span class="o">.</span><span class="n">text</span>  <span class="c1"># Text content of this element</span>
+
+<span class="c1"># In Tree-sitter:</span>
+<span class="n">node</span><span class="o">.</span><span class="n">type</span>  <span class="c1"># What kind of code construct is this?</span>
+</code></pre></div>
+
+<h4 id="3-where-can-i-go">3. WHERE CAN I GO?</h4>
+<p><em>What are my next possible positions?</em></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># In os.walk:</span>
+<span class="n">dirs</span>  <span class="c1"># Subdirectories to visit next</span>
+
+<span class="c1"># In JSON:</span>
+<span class="n">data</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>  <span class="c1"># Nested dictionaries or lists</span>
+
+<span class="c1"># In BeautifulSoup:</span>
+<span class="n">tag</span><span class="o">.</span><span class="n">children</span>  <span class="c1"># Child elements</span>
+
+<span class="c1"># In Tree-sitter:</span>
+<span class="n">node</span><span class="o">.</span><span class="n">children</span>  <span class="c1"># Child nodes in the syntax tree</span>
+</code></pre></div>
+
+<h4 id="4-what-am-i-looking-for">4. WHAT AM I LOOKING FOR?</h4>
+<p><em>When do I stop? What triggers success or failure?</em></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Examples:</span>
+<span class="k">if</span> <span class="n">file</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">&#39;.py&#39;</span><span class="p">):</span>  <span class="c1"># Found a Python file</span>
+<span class="k">if</span> <span class="s1">&#39;email&#39;</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>        <span class="c1"># Found the email field</span>
+<span class="k">if</span> <span class="n">tag</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s1">&#39;table&#39;</span><span class="p">:</span>    <span class="c1"># Found a table element</span>
+<span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;function_definition&#39;</span><span class="p">:</span>  <span class="c1"># Found a function</span>
+</code></pre></div>
+
+<p>Let's see these questions in action with a real example:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">find_large_files</span><span class="p">(</span><span class="n">start_path</span><span class="p">,</span> <span class="n">size_threshold</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Find all files larger than threshold.&quot;&quot;&quot;</span>
+    <span class="n">large_files</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">root</span><span class="p">,</span> <span class="n">dirs</span><span class="p">,</span> <span class="n">files</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">walk</span><span class="p">(</span><span class="n">start_path</span><span class="p">):</span>  <span class="c1"># WHERE CAN I GO?</span>
+        <span class="c1"># WHERE AM I: root is current directory</span>
+
+        <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">files</span><span class="p">:</span>  <span class="c1"># WHAT&#39;S HERE?</span>
+            <span class="n">path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">file</span><span class="p">)</span>
+            <span class="n">size</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">getsize</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+
+            <span class="c1"># WHAT AM I LOOKING FOR?</span>
+            <span class="k">if</span> <span class="n">size</span> <span class="o">&gt;</span> <span class="n">size_threshold</span><span class="p">:</span>
+                <span class="n">large_files</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">path</span><span class="p">,</span> <span class="n">size</span><span class="p">))</span>
+
+    <span class="k">return</span> <span class="n">large_files</span>
+</code></pre></div>
+
+<p>Now here's the exact same pattern searching nested JSON:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">find_large_values</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">threshold</span><span class="p">,</span> <span class="n">path</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Find all numeric values larger than threshold.&quot;&quot;&quot;</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="c1"># WHERE AM I: current data (dict, list, or value)</span>
+
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="c1"># WHERE CAN I GO: dictionary values</span>
+        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">results</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span>
+                <span class="n">find_large_values</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">threshold</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="p">)</span>
+
+    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+        <span class="c1"># WHERE CAN I GO: list items</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+            <span class="n">results</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span>
+                <span class="n">find_large_values</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">threshold</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">[</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">]&quot;</span><span class="p">)</span>
+            <span class="p">)</span>
+
+    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">)):</span>
+        <span class="c1"># WHAT&#39;S HERE: a number</span>
+        <span class="c1"># WHAT AM I LOOKING FOR?</span>
+        <span class="k">if</span> <span class="n">data</span> <span class="o">&gt;</span> <span class="n">threshold</span><span class="p">:</span>
+            <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">path</span><span class="p">,</span> <span class="n">data</span><span class="p">))</span>
+
+    <span class="k">return</span> <span class="n">results</span>
+</code></pre></div>
+
+<p><strong>Do you see it?</strong> Same four questions, different data structure.</p>
+<h3 id="the-pattern-in-plain-english">The Pattern in Plain English</h3>
+<p>Every traversal follows this logic:</p>
+<ol>
+<li><strong>Start somewhere</strong> (root directory, top-level dict, document root, etc.)</li>
+<li><strong>Look at what's here</strong> (files, values, tags, nodes)</li>
+<li><strong>Check if you've found what you want</strong> (matching criteria)</li>
+<li><strong>Decide where to go next</strong> (subdirectories, nested dicts, child elements)</li>
+<li><strong>Repeat until done</strong> (no more places to go, or found what you need)</li>
+</ol>
+<p>That's it. That's the whole pattern.</p>
+<h3 id="recognizing-traversal-problems-in-the-wild">Recognizing Traversal Problems in the Wild</h3>
+<p>How do you know when you're facing a traversal problem? Look for these indicators:</p>
+<p><strong>"I need to find..."</strong></p>
+<ul>
+<li>"...all Python files in this project"</li>
+<li>"...every occurrence of 'user_id' in this JSON"</li>
+<li>"...all the tables on this webpage"</li>
+<li>"...every function call in this codebase"</li>
+</ul>
+<p><strong>"I need to collect..."</strong></p>
+<ul>
+<li>"...the total size of all files"</li>
+<li>"...all email addresses from nested data"</li>
+<li>"...all links grouped by section"</li>
+<li>"...all import statements"</li>
+</ul>
+<p><strong>"I don't know where it is..."</strong></p>
+<ul>
+<li>"The data could be nested at any level"</li>
+<li>"Tables could appear anywhere in the HTML"</li>
+<li>"Functions could be in any file"</li>
+</ul>
+<p><strong>"I need to understand the structure..."</strong></p>
+<ul>
+<li>"What fields exist in this API response?"</li>
+<li>"How is this HTML document organized?"</li>
+<li>"What's the shape of this configuration file?"</li>
+</ul>
+<p>If you're saying any of these things, you're facing a traversal problem.</p>
+<h3 id="exercise-identifying-the-pattern-in-familiar-code">Exercise: Identifying the Pattern in Familiar Code</h3>
+<p>Look at this code and answer the four questions:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">soup</span> <span class="o">=</span> <span class="n">BeautifulSoup</span><span class="p">(</span><span class="n">html</span><span class="p">,</span> <span class="s1">&#39;html.parser&#39;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">link</span> <span class="ow">in</span> <span class="n">soup</span><span class="o">.</span><span class="n">find_all</span><span class="p">(</span><span class="s1">&#39;a&#39;</span><span class="p">):</span>
+    <span class="n">href</span> <span class="o">=</span> <span class="n">link</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;href&#39;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">href</span> <span class="ow">and</span> <span class="n">href</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">&#39;https&#39;</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">href</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Questions:</strong></p>
+<ol>
+<li>WHERE AM I on each iteration?</li>
+<li>WHAT'S HERE at each position?</li>
+<li>WHERE CAN I GO? (Is this going anywhere, or is it just collecting?)</li>
+<li>WHAT AM I LOOKING FOR?</li>
+</ol>
+<p><strong>Bonus:</strong> Rewrite this using recursion to find links at <em>any</em> depth, not just top-level <code>&lt;a&gt;</code> tags.</p>
+<p><strong>Answers</strong> (try first before reading):</p>
+<ol>
+<li>WHERE AM I: Each <code>&lt;a&gt;</code> tag found by <code>find_all</code></li>
+<li>WHAT'S HERE: The <code>href</code> attribute of the current link</li>
+<li>WHERE CAN I GO: We're not going anywhere—<code>find_all</code> already did the traversal for us</li>
+<li>WHAT AM I LOOKING FOR: HTTPS links</li>
+</ol>
+<p>This is a key insight: <strong>sometimes the library already handles the traversal.</strong> You just need to filter what it gives you.</p>
+<hr />
+<h2 id="chapter-3-the-two-layer-decision-framework">Chapter 3: The Two-Layer Decision Framework</h2>
+<p>Before writing any traversal code, you need to make two decisions. Get these wrong and you'll waste hours writing code that already exists, or fighting with recursion you don't need.</p>
+<h3 id="layer-1-does-the-library-already-solve-this">Layer 1: Does the Library Already Solve This?</h3>
+<p>This is the most important question, and the one most people skip.</p>
+<p><strong>Here's the mistake:</strong> You see nested data and immediately think, "I need to write a recursive function."</p>
+<p><strong>Here's the truth:</strong> Most well-designed libraries already provide traversal features. Your job is to find them.</p>
+<h4 id="the-exploration-protocol">The Exploration Protocol</h4>
+<p>When facing unfamiliar nested data, do this first:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Step 1: What type is this?</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">data</span><span class="p">))</span>
+
+<span class="c1"># Step 2: What can I do with it?</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">dir</span><span class="p">(</span><span class="n">data</span><span class="p">))</span>
+
+<span class="c1"># Step 3: Read the documentation</span>
+<span class="n">help</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">some_method</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Let me show you what this looks like in practice:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># You have a BeautifulSoup object and need to find all tables</span>
+<span class="n">soup</span> <span class="o">=</span> <span class="n">BeautifulSoup</span><span class="p">(</span><span class="n">html</span><span class="p">,</span> <span class="s1">&#39;html.parser&#39;</span><span class="p">)</span>
+
+<span class="c1"># WRONG: Start writing recursive traversal</span>
+<span class="c1"># def find_tables(element):</span>
+<span class="c1">#     if element.name == &#39;table&#39;:</span>
+<span class="c1">#         ...</span>
+
+<span class="c1"># RIGHT: Explore first</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">dir</span><span class="p">(</span><span class="n">soup</span><span class="p">))</span>  <span class="c1"># Oh, there&#39;s a .find_all() method</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">help</span><span class="p">(</span><span class="n">soup</span><span class="o">.</span><span class="n">find_all</span><span class="p">))</span>  <span class="c1"># It searches descendants automatically!</span>
+
+<span class="c1"># The solution is one line:</span>
+<span class="n">tables</span> <span class="o">=</span> <span class="n">soup</span><span class="o">.</span><span class="n">find_all</span><span class="p">(</span><span class="s1">&#39;table&#39;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>You almost never need to manually traverse a BeautifulSoup tree. The library does it for you.</p>
+<h4 id="common-library-patterns-across-domains">Common Library Patterns Across Domains</h4>
+<p>Different domains, same patterns:</p>
+<table>
+<thead>
+<tr>
+<th>Domain</th>
+<th>Library Feature</th>
+<th>What It Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>File Systems</strong></td>
+<td><code>os.walk()</code></td>
+<td>Recursively yields all directories and files</td>
+</tr>
+<tr>
+<td><strong>JSON</strong></td>
+<td>Direct indexing</td>
+<td><code>data['a']['b']['c']</code> when you know the path</td>
+</tr>
+<tr>
+<td><strong>HTML</strong></td>
+<td><code>.find_all()</code></td>
+<td>Searches entire tree for matching elements</td>
+</tr>
+<tr>
+<td><strong>HTML</strong></td>
+<td><code>.select()</code></td>
+<td>CSS selectors for complex queries</td>
+</tr>
+<tr>
+<td><strong>AST</strong></td>
+<td><code>.children</code></td>
+<td>Direct access to child nodes</td>
+</tr>
+<tr>
+<td><strong>AST</strong></td>
+<td><code>.child_by_field_name()</code></td>
+<td>Semantic field access</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The pattern:</strong> Good libraries expose the structure in a way that makes traversal easy or unnecessary.</p>
+<h4 id="when-to-stop-and-use-whats-provided">When to Stop and Use What's Provided</h4>
+<p>Use library features when:</p>
+<ul>
+<li>You're searching for all instances of something (<code>find_all</code>, <code>os.walk</code>)</li>
+<li>You know the path to the data (<code>data['user']['email']</code>)</li>
+<li>The library has semantic accessors (<code>.child_by_field_name('name')</code>)</li>
+<li>The documentation shows traversal examples</li>
+</ul>
+<h3 id="layer-2-do-you-need-custom-traversal">Layer 2: Do You Need Custom Traversal?</h3>
+<p>Sometimes the library doesn't solve your specific problem. But don't jump to custom traversal yet. First, identify <em>which</em> problem you actually have.</p>
+<h4 id="the-four-scenarios-that-require-custom-code">The Four Scenarios That Require Custom Code</h4>
+<p><strong>Scenario 1: Context Tracking</strong></p>
+<p><em>Problem:</em> You need to know <em>where</em> you are in the structure, not just <em>what</em> you found.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: &quot;Find all links, but label which section they&#39;re in&quot;</span>
+<span class="c1"># BeautifulSoup&#39;s find_all() loses section context</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">extract_links_by_section</span><span class="p">(</span><span class="n">soup</span><span class="p">):</span>
+    <span class="n">sections</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">section</span> <span class="ow">in</span> <span class="n">soup</span><span class="o">.</span><span class="n">find_all</span><span class="p">(</span><span class="s1">&#39;section&#39;</span><span class="p">):</span>
+        <span class="n">section_name</span> <span class="o">=</span> <span class="n">section</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;id&#39;</span><span class="p">,</span> <span class="s1">&#39;unknown&#39;</span><span class="p">)</span>
+        <span class="n">sections</span><span class="p">[</span><span class="n">section_name</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">a</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;href&#39;</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">section</span><span class="o">.</span><span class="n">find_all</span><span class="p">(</span><span class="s1">&#39;a&#39;</span><span class="p">)</span>
+        <span class="p">]</span>
+    <span class="k">return</span> <span class="n">sections</span>
+</code></pre></div>
+
+<p><strong>Scenario 2: Conditional Navigation</strong></p>
+<p><em>Problem:</em> Whether you explore a branch depends on what you find.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: &quot;Skip __pycache__ directories&quot;</span>
+<span class="c1"># os.walk() visits everything by default</span>
+
+<span class="k">for</span> <span class="n">root</span><span class="p">,</span> <span class="n">dirs</span><span class="p">,</span> <span class="n">files</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">walk</span><span class="p">(</span><span class="n">start_path</span><span class="p">):</span>
+    <span class="c1"># Modify dirs in-place to skip directories</span>
+    <span class="n">dirs</span><span class="p">[:]</span> <span class="o">=</span> <span class="p">[</span><span class="n">d</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">dirs</span> <span class="k">if</span> <span class="n">d</span> <span class="o">!=</span> <span class="s1">&#39;__pycache__&#39;</span><span class="p">]</span>
+    <span class="c1"># Process files...</span>
+</code></pre></div>
+
+<p><strong>Scenario 3: Custom Aggregation</strong></p>
+<p><em>Problem:</em> You need to combine data in ways the library doesn't support.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: &quot;Sum the size of all Python files, grouped by directory&quot;</span>
+<span class="c1"># os.walk() gives you files, but doesn&#39;t aggregate</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">size_by_directory</span><span class="p">(</span><span class="n">start_path</span><span class="p">):</span>
+    <span class="n">sizes</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">root</span><span class="p">,</span> <span class="n">dirs</span><span class="p">,</span> <span class="n">files</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">walk</span><span class="p">(</span><span class="n">start_path</span><span class="p">):</span>
+        <span class="n">py_files</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">files</span> <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">&#39;.py&#39;</span><span class="p">)]</span>
+        <span class="n">sizes</span><span class="p">[</span><span class="n">root</span><span class="p">]</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">getsize</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">f</span><span class="p">))</span>
+            <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">py_files</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">sizes</span>
+</code></pre></div>
+
+<p><strong>Scenario 4: Unknown Structure</strong></p>
+<p><em>Problem:</em> You don't know where the data is or what the structure looks like.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: &quot;Find all values for the key &#39;email&#39;, anywhere in this JSON&quot;</span>
+<span class="c1"># Direct access won&#39;t work because you don&#39;t know the path</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">find_all_values</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">key</span><span class="p">):</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+            <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">key</span><span class="p">])</span>
+        <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+            <span class="n">results</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">find_all_values</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">key</span><span class="p">))</span>
+    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+            <span class="n">results</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">find_all_values</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">key</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">results</span>
+</code></pre></div>
+
+<h4 id="the-cost-benefit-analysis">The Cost-Benefit Analysis</h4>
+<p>Custom traversal has costs:</p>
+<ul>
+<li>More code to write and maintain</li>
+<li>More places for bugs to hide</li>
+<li>Often slower than optimized library methods</li>
+<li>Harder for others to understand</li>
+</ul>
+<p>Only write custom traversal when:</p>
+<ul>
+<li>The library doesn't support your use case</li>
+<li>You've checked the documentation thoroughly</li>
+<li>The benefits outweigh the maintenance cost</li>
+</ul>
+<h3 id="decision-tree-library-vs-custom-implementation">Decision Tree: Library vs. Custom Implementation</h3>
+<div class="codehilite"><pre><span></span><code><span class="n">START</span><span class="o">:</span><span class="w"> </span><span class="n">I</span><span class="w"> </span><span class="n">need</span><span class="w"> </span><span class="n">to</span><span class="w"> </span><span class="n">navigate</span><span class="w"> </span><span class="n">nested</span><span class="w"> </span><span class="n">data</span>
+
+<span class="err">├─</span><span class="w"> </span><span class="n">Do</span><span class="w"> </span><span class="n">I</span><span class="w"> </span><span class="n">know</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">exact</span><span class="w"> </span><span class="n">path</span><span class="w"> </span><span class="n">to</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">data</span><span class="o">?</span>
+<span class="err">│</span><span class="w">  </span><span class="err">└─</span><span class="w"> </span><span class="n">YES</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">Use</span><span class="w"> </span><span class="n">direct</span><span class="w"> </span><span class="n">access</span><span class="o">:</span><span class="w"> </span><span class="n">data</span><span class="o">[</span><span class="s1">&#39;a&#39;</span><span class="o">][</span><span class="s1">&#39;b&#39;</span><span class="o">][</span><span class="s1">&#39;c&#39;</span><span class="o">]</span>
+<span class="err">│</span><span class="w">  </span><span class="err">└─</span><span class="w"> </span><span class="n">NO</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">Continue</span>
+<span class="err">│</span>
+<span class="err">├─</span><span class="w"> </span><span class="n">Am</span><span class="w"> </span><span class="n">I</span><span class="w"> </span><span class="n">searching</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">all</span><span class="w"> </span><span class="n">instances</span><span class="w"> </span><span class="n">of</span><span class="w"> </span><span class="n">something</span><span class="o">?</span>
+<span class="err">│</span><span class="w">  </span><span class="err">├─</span><span class="w"> </span><span class="n">File</span><span class="w"> </span><span class="n">system</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">Use</span><span class="w"> </span><span class="n">os</span><span class="o">.</span><span class="na">walk</span><span class="o">()</span>
+<span class="err">│</span><span class="w">  </span><span class="err">├─</span><span class="w"> </span><span class="n">HTML</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">Use</span><span class="w"> </span><span class="n">soup</span><span class="o">.</span><span class="na">find_all</span><span class="o">()</span><span class="w"> </span><span class="n">or</span><span class="w"> </span><span class="o">.</span><span class="na">select</span><span class="o">()</span>
+<span class="err">│</span><span class="w">  </span><span class="err">├─</span><span class="w"> </span><span class="n">JSON</span><span class="o">/</span><span class="n">Dicts</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">Need</span><span class="w"> </span><span class="n">custom</span><span class="w"> </span><span class="n">traversal</span><span class="w"> </span><span class="o">(</span><span class="n">Scenario</span><span class="w"> </span><span class="mi">4</span><span class="o">)</span>
+<span class="err">│</span><span class="w">  </span><span class="err">└─</span><span class="w"> </span><span class="n">AST</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">Use</span><span class="w"> </span><span class="n">node</span><span class="o">.</span><span class="na">children</span><span class="w"> </span><span class="n">or</span><span class="w"> </span><span class="n">custom</span><span class="w"> </span><span class="n">traversal</span>
+<span class="err">│</span>
+<span class="err">├─</span><span class="w"> </span><span class="n">Do</span><span class="w"> </span><span class="n">I</span><span class="w"> </span><span class="n">need</span><span class="w"> </span><span class="n">to</span><span class="w"> </span><span class="n">track</span><span class="w"> </span><span class="n">context</span><span class="w"> </span><span class="k">while</span><span class="w"> </span><span class="n">searching</span><span class="o">?</span>
+<span class="err">│</span><span class="w">  </span><span class="err">└─</span><span class="w"> </span><span class="n">YES</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">Custom</span><span class="w"> </span><span class="n">traversal</span><span class="w"> </span><span class="o">(</span><span class="n">Scenario</span><span class="w"> </span><span class="mi">1</span><span class="o">)</span>
+<span class="err">│</span>
+<span class="err">├─</span><span class="w"> </span><span class="n">Does</span><span class="w"> </span><span class="n">navigation</span><span class="w"> </span><span class="n">depend</span><span class="w"> </span><span class="n">on</span><span class="w"> </span><span class="n">what</span><span class="w"> </span><span class="n">I</span><span class="w"> </span><span class="n">find</span><span class="o">?</span>
+<span class="err">│</span><span class="w">  </span><span class="err">└─</span><span class="w"> </span><span class="n">YES</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">Custom</span><span class="w"> </span><span class="n">traversal</span><span class="w"> </span><span class="o">(</span><span class="n">Scenario</span><span class="w"> </span><span class="mi">2</span><span class="o">)</span>
+<span class="err">│</span>
+<span class="err">└─</span><span class="w"> </span><span class="n">Do</span><span class="w"> </span><span class="n">I</span><span class="w"> </span><span class="n">need</span><span class="w"> </span><span class="n">custom</span><span class="w"> </span><span class="n">aggregation</span><span class="o">?</span>
+<span class="w">   </span><span class="err">└─</span><span class="w"> </span><span class="n">YES</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">Use</span><span class="w"> </span><span class="n">library</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">traversal</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">custom</span><span class="w"> </span><span class="n">processing</span><span class="w"> </span><span class="o">(</span><span class="n">Scenario</span><span class="w"> </span><span class="mi">3</span><span class="o">)</span>
+</code></pre></div>
+
+<h3 id="exercise-evaluating-real-world-scenarios">Exercise: Evaluating Real-World Scenarios</h3>
+<p>For each scenario below, decide: Library feature or custom traversal?</p>
+<p><strong>Scenario A:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Find all .jpg files in a directory tree</span>
+<span class="c1"># and print their full paths</span>
+</code></pre></div>
+
+<p><strong>Scenario B:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Given JSON API response, extract the value</span>
+<span class="c1"># at data[&#39;results&#39;][0][&#39;user&#39;][&#39;email&#39;]</span>
+</code></pre></div>
+
+<p><strong>Scenario C:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Find all &lt;img&gt; tags in HTML, but only</span>
+<span class="c1"># those inside &lt;article&gt; elements, and</span>
+<span class="c1"># group them by article title</span>
+</code></pre></div>
+
+<p><strong>Scenario D:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Search nested JSON for ANY occurrence</span>
+<span class="c1"># of the key &quot;timestamp&quot;, regardless of depth</span>
+</code></pre></div>
+
+<p><strong>Scenario E:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Walk directory tree but calculate</span>
+<span class="c1"># total size only for .py files,</span>
+<span class="c1"># skipping any &#39;test&#39; directories</span>
+</code></pre></div>
+
+<p><strong>Answers:</strong></p>
+<p><strong>A:</strong> Library (<code>os.walk()</code>) - it's exactly what it's designed for</p>
+<p><strong>B:</strong> Library (direct access) - you know the path</p>
+<p><strong>C:</strong> Custom traversal (Scenario 1) - context tracking (which article) + conditional collection (only imgs in articles)</p>
+<p><strong>D:</strong> Custom traversal (Scenario 4) - unknown structure requires recursion</p>
+<p><strong>E:</strong> Library + custom logic (Scenario 3) - use <code>os.walk()</code> but with custom filtering and aggregation</p>
+<hr />
+<h3 id="what-youve-learned">What You've Learned</h3>
+<p>You now understand:</p>
+<ol>
+<li><strong>The Universal Pattern</strong> - Four questions every traversal answers</li>
+<li><strong>Problem Recognition</strong> - How to identify traversal problems</li>
+<li><strong>The Exploration Protocol</strong> - Always check library features first</li>
+<li><strong>The Four Scenarios</strong> - When you actually need custom code</li>
+<li><strong>Decision Framework</strong> - How to choose your approach</li>
+</ol>
+<p>In Part II, we'll start with the most familiar domain—file systems—and build your traversal intuition from there. You already know <code>os.walk()</code> exists. Now you'll learn how it <em>works</em>, and more importantly, how to think beyond it.</p>
+        </div>
+        <div class="footer">
+            Generated on 2025-11-11 12:27:34 | Made with ❤️ by GitHub Pages Generator
+        </div>
+    </div>
+    <script>
+        // Syntax highlighting for code blocks
+        document.addEventListener('DOMContentLoaded', (event) => {
+            // Highlight code blocks
+            document.querySelectorAll('pre code').forEach((block) => {
+                hljs.highlightElement(block);
+            });
+            
+            // Add copy buttons to code blocks
+            document.querySelectorAll('pre').forEach((pre) => {
+                const button = document.createElement('button');
+                button.className = 'copy-btn';
+                button.textContent = 'Copy';
+                
+                button.addEventListener('click', () => {
+                    const code = pre.querySelector('code').textContent;
+                    navigator.clipboard.writeText(code).then(() => {
+                        button.textContent = 'Copied!';
+                        button.classList.add('copied');
+                        setTimeout(() => {
+                            button.textContent = 'Copy';
+                            button.classList.remove('copied');
+                        }, 2000);
+                    }).catch(err => {
+                        console.error('Failed to copy:', err);
+                        button.textContent = 'Error';
+                        setTimeout(() => {
+                            button.textContent = 'Copy';
+                        }, 2000);
+                    });
+                });
+                
+                pre.appendChild(button);
+            });
+        });
+    </script>
+</body>
+</html>

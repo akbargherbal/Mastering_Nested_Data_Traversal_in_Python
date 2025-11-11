@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>nested_traversal_part3</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-code: #0f172a;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+            --accent: #06b6d4;
+            --success: #10b981;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.7; 
+            color: var(--text-primary); 
+            background: var(--bg-main);
+        }
+        
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 20px; 
+        }
+        
+        .home-btn { 
+            position: fixed; 
+            top: 20px; 
+            right: 20px; 
+            background: var(--accent);
+            color: white; 
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            text-decoration: none; 
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(6, 182, 212, 0.4);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .home-btn:hover { 
+            background: #0891b2;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(6, 182, 212, 0.5);
+        }
+        
+        .breadcrumb { 
+            background: var(--bg-card);
+            padding: 12px 0; 
+            margin-bottom: 24px; 
+            font-size: 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        
+        .breadcrumb a { 
+            color: var(--accent);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        
+        .breadcrumb a:hover { 
+            color: var(--primary);
+            text-decoration: underline;
+        }
+        
+        .content { 
+            background: var(--bg-card);
+            padding: 3rem; 
+            border-radius: 16px; 
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+        }
+        
+        .file-list { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); 
+            gap: 1.5rem; 
+            margin: 2rem 0; 
+        }
+        
+        .file-item { 
+            padding: 1.5rem; 
+            border: 1px solid var(--border);
+            border-radius: 12px; 
+            background: var(--bg-main);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .file-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .file-item:hover { 
+            transform: translateY(-4px); 
+            box-shadow: 0 8px 30px rgba(99, 102, 241, 0.3);
+            border-color: var(--primary);
+        }
+        
+        .file-item:hover::before {
+            opacity: 1;
+        }
+        
+        .file-item a { 
+            color: var(--text-primary);
+            text-decoration: none; 
+            font-weight: 600; 
+            display: block;
+            font-size: 1.1rem;
+        }
+        
+        .file-item a:hover { 
+            color: var(--primary);
+        }
+        
+        .file-type { 
+            font-size: 13px; 
+            color: var(--text-secondary);
+            margin-top: 8px; 
+            font-weight: 500;
+        }
+        
+        /* Code Blocks */
+        pre { 
+            background: var(--bg-code);
+            padding: 1.5rem; 
+            border-radius: 12px; 
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            margin: 1.5rem 0;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+        
+        pre code { 
+            background: none;
+            padding: 0;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+        
+        /* Copy Button */
+        .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+            opacity: 0.7;
+            z-index: 10;
+        }
+        
+        .copy-btn:hover {
+            opacity: 1;
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+        
+        .copy-btn.copied {
+            background: var(--success);
+        }
+        
+        pre:hover .copy-btn {
+            opacity: 1;
+        }
+        
+        /* Inline Code */
+        code { 
+            background: var(--bg-code);
+            color: #8b5cf6;
+            padding: 3px 8px; 
+            border-radius: 6px; 
+            font-size: 1.1em;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            border: 1px solid var(--border);
+        }
+        
+        /* Headings */
+        h1, h2, h3, h4, h5, h6 { 
+            color: var(--text-primary);
+            margin: 2rem 0 1rem 0;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        
+        h1 { 
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 12px;
+            margin-bottom: 1.5rem;
+        }
+        
+        h2 { 
+            font-size: 2rem;
+            color: var(--primary);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 8px;
+        }
+        
+        h3 { 
+            font-size: 1.5rem;
+            color: var(--accent);
+        }
+        
+        /* Links */
+        a { 
+            color: var(--accent);
+            transition: color 0.2s;
+        }
+        
+        a:hover { 
+            color: var(--primary);
+        }
+        
+        /* Paragraphs */
+        p {
+            margin: 1rem 0;
+            color: var(--text-secondary);
+        }
+        
+        /* Lists */
+        ul, ol {
+            margin: 1rem 0;
+            padding-left: 2rem;
+            color: var(--text-secondary);
+        }
+        
+        li {
+            margin: 0.5rem 0;
+        }
+        
+        /* Tables */
+        table { 
+            border-collapse: collapse;
+            width: 100%;
+            margin: 1.5rem 0;
+            background: var(--bg-main);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        th, td { 
+            border: 1px solid var(--border);
+            padding: 12px 16px;
+            text-align: left;
+        }
+        
+        th { 
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background: var(--bg-card);
+        }
+        
+        /* Blockquotes */
+        blockquote {
+            border-left: 4px solid var(--primary);
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            background: var(--bg-main);
+            border-radius: 0 8px 8px 0;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+        
+        /* Horizontal Rule */
+        hr {
+            border: none;
+            border-top: 2px solid var(--border);
+            margin: 2rem 0;
+        }
+        
+        .footer { 
+            text-align: center; 
+            padding: 2rem; 
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border);
+            margin-top: 3rem; 
+            font-size: 14px;
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 12px;
+            height: 12px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--bg-main);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 6px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+        
+        @media (max-width: 768px) {
+            .container { padding: 10px; }
+            .file-list { grid-template-columns: 1fr; }
+            .content { padding: 1.5rem; }
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <a href="./index.html" class="home-btn">🏠</a>
+    <div class="container">
+        <div class="breadcrumb">
+            <div style="padding: 0 20px;">
+                <a href="./index.html">🏠 Home</a>
+            </div>
+        </div>
+        <div class="content">
+            <h1 id="part-iii-json-and-nested-dictionaries">Part III: JSON and Nested Dictionaries</h1>
+<hr />
+<h2 id="chapter-6-navigating-json-structures">Chapter 6: Navigating JSON Structures</h2>
+<h3 id="from-file-paths-to-dictionary-keys">From File Paths to Dictionary Keys</h3>
+<p>You already know how to navigate a file system. When you see a path like <code>/home/user/documents/report.pdf</code>, you understand there's a hierarchy: the <code>home</code> directory contains <code>user</code>, which contains <code>documents</code>, which contains <code>report.pdf</code>.</p>
+<p>JSON structures work the same way, but instead of directories and files, you have dictionaries and values:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">data</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;home&quot;</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">&quot;user&quot;</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">&quot;documents&quot;</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s2">&quot;report&quot;</span><span class="p">:</span> <span class="s2">&quot;Here&#39;s the content&quot;</span>
+            <span class="p">}</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>The mental shift is simple:</p>
+<ul>
+<li><strong>Directories → Dictionaries</strong> (containers with named entries)</li>
+<li><strong>Files → Values</strong> (the actual data you're after)</li>
+<li><strong>Path separators (/) → Dictionary keys</strong> (the names that let you navigate)</li>
+</ul>
+<p>When you typed <code>os.path.join('home', 'user', 'documents')</code>, you were building a path. When you type <code>data['home']['user']['documents']</code>, you're doing the exact same thing—just with a different syntax.</p>
+<h3 id="direct-access-patterns">Direct Access Patterns</h3>
+<p>Let's start with a realistic example. Here's a response from a weather API:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">weather</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;city&quot;</span><span class="p">:</span> <span class="s2">&quot;San Francisco&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;current&quot;</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">&quot;temperature&quot;</span><span class="p">:</span> <span class="mi">68</span><span class="p">,</span>
+        <span class="s2">&quot;conditions&quot;</span><span class="p">:</span> <span class="s2">&quot;Partly cloudy&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;wind&quot;</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">&quot;speed&quot;</span><span class="p">:</span> <span class="mi">12</span><span class="p">,</span>
+            <span class="s2">&quot;direction&quot;</span><span class="p">:</span> <span class="s2">&quot;NW&quot;</span>
+        <span class="p">}</span>
+    <span class="p">},</span>
+    <span class="s2">&quot;forecast&quot;</span><span class="p">:</span> <span class="p">[</span>
+        <span class="p">{</span><span class="s2">&quot;day&quot;</span><span class="p">:</span> <span class="s2">&quot;Monday&quot;</span><span class="p">,</span> <span class="s2">&quot;high&quot;</span><span class="p">:</span> <span class="mi">72</span><span class="p">,</span> <span class="s2">&quot;low&quot;</span><span class="p">:</span> <span class="mi">58</span><span class="p">},</span>
+        <span class="p">{</span><span class="s2">&quot;day&quot;</span><span class="p">:</span> <span class="s2">&quot;Tuesday&quot;</span><span class="p">,</span> <span class="s2">&quot;high&quot;</span><span class="p">:</span> <span class="mi">70</span><span class="p">,</span> <span class="s2">&quot;low&quot;</span><span class="p">:</span> <span class="mi">56</span><span class="p">}</span>
+    <span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>Problem:</strong> You want the current temperature.</p>
+<p><strong>First approach</strong> (the obvious path):</p>
+<div class="codehilite"><pre><span></span><code><span class="n">temperature</span> <span class="o">=</span> <span class="n">weather</span><span class="p">[</span><span class="s2">&quot;current&quot;</span><span class="p">][</span><span class="s2">&quot;temperature&quot;</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">temperature</span><span class="p">)</span>  <span class="c1"># 68</span>
+</code></pre></div>
+
+<p>This works perfectly when you know the data structure and you're confident the keys exist. Each bracket <code>["key"]</code> is like moving down one directory level.</p>
+<p>But what if the API doesn't always include current conditions? Your code crashes:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Imagine &#39;current&#39; is missing</span>
+<span class="n">weather</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;city&quot;</span><span class="p">:</span> <span class="s2">&quot;San Francisco&quot;</span><span class="p">}</span>
+<span class="n">temperature</span> <span class="o">=</span> <span class="n">weather</span><span class="p">[</span><span class="s2">&quot;current&quot;</span><span class="p">][</span><span class="s2">&quot;temperature&quot;</span><span class="p">]</span>  <span class="c1"># KeyError!</span>
+</code></pre></div>
+
+<p><strong>Second approach</strong> (the safer path):</p>
+<div class="codehilite"><pre><span></span><code><span class="n">temperature</span> <span class="o">=</span> <span class="n">weather</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;current&quot;</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;temperature&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">temperature</span><span class="p">)</span>  <span class="c1"># None (instead of crashing)</span>
+</code></pre></div>
+
+<p>Let's pause and understand what just happened. The <code>.get()</code> method does two things:</p>
+<ol>
+<li>It retrieves the value if the key exists</li>
+<li>It returns a default value (None, or whatever you specify) if the key doesn't exist</li>
+</ol>
+<p>The pattern <code>weather.get("current", {})</code> says: "Get me the 'current' dictionary, but if it doesn't exist, give me an empty dictionary instead." Then we immediately call <code>.get("temperature")</code> on that result. If <code>current</code> was missing, we're calling <code>.get("temperature")</code> on an empty dict, which safely returns None.</p>
+<p>Why is this better? Because your program keeps running. You can make decisions based on whether the data exists:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">temperature</span> <span class="o">=</span> <span class="n">weather</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;current&quot;</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;temperature&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="n">temperature</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;It&#39;s </span><span class="si">{</span><span class="n">temperature</span><span class="si">}</span><span class="s2">°F&quot;</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Temperature data unavailable&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Third approach</strong> (with meaningful defaults):</p>
+<div class="codehilite"><pre><span></span><code><span class="n">temperature</span> <span class="o">=</span> <span class="n">weather</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;current&quot;</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;temperature&quot;</span><span class="p">,</span> <span class="s2">&quot;Unknown&quot;</span><span class="p">)</span>
+<span class="n">wind_speed</span> <span class="o">=</span> <span class="n">weather</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;current&quot;</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;wind&quot;</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;speed&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Now let's look at that forecast list. You want Tuesday's high temperature:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Direct access (assuming you know Tuesday is at index 1)</span>
+<span class="n">tuesday_high</span> <span class="o">=</span> <span class="n">weather</span><span class="p">[</span><span class="s2">&quot;forecast&quot;</span><span class="p">][</span><span class="mi">1</span><span class="p">][</span><span class="s2">&quot;high&quot;</span><span class="p">]</span>
+
+<span class="c1"># But what if forecast is empty or too short?</span>
+<span class="n">tuesday</span> <span class="o">=</span> <span class="n">weather</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;forecast&quot;</span><span class="p">,</span> <span class="p">[])[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">weather</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;forecast&quot;</span><span class="p">,</span> <span class="p">[]))</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Wait—that's getting messy. Let's refactor:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">forecast</span> <span class="o">=</span> <span class="n">weather</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;forecast&quot;</span><span class="p">,</span> <span class="p">[])</span>
+<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">forecast</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+    <span class="n">tuesday_high</span> <span class="o">=</span> <span class="n">forecast</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="s2">&quot;high&quot;</span><span class="p">]</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">tuesday_high</span> <span class="o">=</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>Better. We checked first, then accessed. This is <strong>defensive navigation</strong>: always verify before you dive deeper.</p>
+<h3 id="when-you-know-the-schema">When You Know the Schema</h3>
+<p>The approaches above work brilliantly when you know what the JSON looks like. This is common in three scenarios:</p>
+<p><strong>1. API responses with documentation</strong></p>
+<p>You're calling a GitHub API that returns:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+    <span class="s2">&quot;repository&quot;</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;my-project&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;owner&quot;</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">&quot;login&quot;</span><span class="p">:</span> <span class="s2">&quot;username&quot;</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>The documentation tells you this structure is guaranteed, so you can confidently write:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">owner</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">&quot;repository&quot;</span><span class="p">][</span><span class="s2">&quot;owner&quot;</span><span class="p">][</span><span class="s2">&quot;login&quot;</span><span class="p">]</span>
+</code></pre></div>
+
+<p><strong>2. Configuration files you control</strong></p>
+<p>Your application has a <code>config.json</code>:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+    <span class="s2">&quot;database&quot;</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">&quot;host&quot;</span><span class="p">:</span> <span class="s2">&quot;localhost&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;port&quot;</span><span class="p">:</span> <span class="mi">5432</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>You created this file, you know its structure, so direct access is fine:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">db_host</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">&quot;database&quot;</span><span class="p">][</span><span class="s2">&quot;host&quot;</span><span class="p">]</span>
+</code></pre></div>
+
+<p><strong>3. Data you just created</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">user</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;Alice&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;preferences&quot;</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">&quot;theme&quot;</span><span class="p">:</span> <span class="s2">&quot;dark&quot;</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">theme</span> <span class="o">=</span> <span class="n">user</span><span class="p">[</span><span class="s2">&quot;preferences&quot;</span><span class="p">][</span><span class="s2">&quot;theme&quot;</span><span class="p">]</span>  <span class="c1"># You just made this, you know it&#39;s there</span>
+</code></pre></div>
+
+<p>In all these cases, <strong>direct access with chained brackets is perfect</strong>. It's clear, it's fast, and it's exactly as safe as it needs to be.</p>
+<p>But notice what's common: you know the path ahead of time. You know <code>["repository"]["owner"]["login"]</code> will get you the username. This is like knowing the exact file path <code>/home/user/documents/report.pdf</code> before you look for it.</p>
+<h3 id="exercise-extracting-data-from-a-complex-api-response">Exercise: Extracting Data from a Complex API Response</h3>
+<p>Here's a simplified response from a music API:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">response</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;artist&quot;</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;Miles Davis&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;albums&quot;</span><span class="p">:</span> <span class="p">[</span>
+            <span class="p">{</span>
+                <span class="s2">&quot;title&quot;</span><span class="p">:</span> <span class="s2">&quot;Kind of Blue&quot;</span><span class="p">,</span>
+                <span class="s2">&quot;year&quot;</span><span class="p">:</span> <span class="mi">1959</span><span class="p">,</span>
+                <span class="s2">&quot;tracks&quot;</span><span class="p">:</span> <span class="p">[</span>
+                    <span class="p">{</span><span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;So What&quot;</span><span class="p">,</span> <span class="s2">&quot;duration&quot;</span><span class="p">:</span> <span class="mi">542</span><span class="p">},</span>
+                    <span class="p">{</span><span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;Freddie Freeloader&quot;</span><span class="p">,</span> <span class="s2">&quot;duration&quot;</span><span class="p">:</span> <span class="mi">591</span><span class="p">}</span>
+                <span class="p">]</span>
+            <span class="p">},</span>
+            <span class="p">{</span>
+                <span class="s2">&quot;title&quot;</span><span class="p">:</span> <span class="s2">&quot;Bitches Brew&quot;</span><span class="p">,</span>
+                <span class="s2">&quot;year&quot;</span><span class="p">:</span> <span class="mi">1970</span><span class="p">,</span>
+                <span class="s2">&quot;tracks&quot;</span><span class="p">:</span> <span class="p">[</span>
+                    <span class="p">{</span><span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;Pharaoh&#39;s Dance&quot;</span><span class="p">,</span> <span class="s2">&quot;duration&quot;</span><span class="p">:</span> <span class="mi">1220</span><span class="p">}</span>
+                <span class="p">]</span>
+            <span class="p">}</span>
+        <span class="p">]</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>Your tasks:</strong></p>
+<ol>
+<li>Extract the artist name (direct access)</li>
+<li>Get the title of the second album (list indexing)</li>
+<li>Find the duration of "So What" (nested access)</li>
+<li>Get the year of the first album, with a default of 0 if missing (safe access)</li>
+<li>Calculate the total duration of all tracks in "Kind of Blue"</li>
+</ol>
+<p>Try solving these before looking ahead. Remember: you know the structure, so start with the straightforward approach. Only add safety checks where you think the data might genuinely be missing.</p>
+<p><strong>Solutions:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 1. Artist name</span>
+<span class="n">artist_name</span> <span class="o">=</span> <span class="n">response</span><span class="p">[</span><span class="s2">&quot;artist&quot;</span><span class="p">][</span><span class="s2">&quot;name&quot;</span><span class="p">]</span>
+
+<span class="c1"># 2. Second album title</span>
+<span class="n">second_album</span> <span class="o">=</span> <span class="n">response</span><span class="p">[</span><span class="s2">&quot;artist&quot;</span><span class="p">][</span><span class="s2">&quot;albums&quot;</span><span class="p">][</span><span class="mi">1</span><span class="p">][</span><span class="s2">&quot;title&quot;</span><span class="p">]</span>
+
+<span class="c1"># 3. Duration of &quot;So What&quot; (first track of first album)</span>
+<span class="n">so_what_duration</span> <span class="o">=</span> <span class="n">response</span><span class="p">[</span><span class="s2">&quot;artist&quot;</span><span class="p">][</span><span class="s2">&quot;albums&quot;</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="s2">&quot;tracks&quot;</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="s2">&quot;duration&quot;</span><span class="p">]</span>
+
+<span class="c1"># 4. Year with default</span>
+<span class="n">first_album</span> <span class="o">=</span> <span class="n">response</span><span class="p">[</span><span class="s2">&quot;artist&quot;</span><span class="p">][</span><span class="s2">&quot;albums&quot;</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">year</span> <span class="o">=</span> <span class="n">first_album</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;year&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+
+<span class="c1"># 5. Total duration of Kind of Blue</span>
+<span class="n">kind_of_blue</span> <span class="o">=</span> <span class="n">response</span><span class="p">[</span><span class="s2">&quot;artist&quot;</span><span class="p">][</span><span class="s2">&quot;albums&quot;</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">track</span><span class="p">[</span><span class="s2">&quot;duration&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">track</span> <span class="ow">in</span> <span class="n">kind_of_blue</span><span class="p">[</span><span class="s2">&quot;tracks&quot;</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Total duration: </span><span class="si">{</span><span class="n">total</span><span class="si">}</span><span class="s2"> seconds&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Notice how natural this feels once you see the pattern. <code>albums[0]["tracks"][0]</code> reads like "first album, first track"—exactly what you're thinking in your head.</p>
+<p><strong>Now let's introduce a problem.</strong> What if the API sometimes doesn't include track durations?</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># More defensive version</span>
+<span class="n">tracks</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;artist&quot;</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;albums&quot;</span><span class="p">,</span> <span class="p">[])[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;tracks&quot;</span><span class="p">,</span> <span class="p">[])</span>
+<span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">track</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;duration&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">track</span> <span class="ow">in</span> <span class="n">tracks</span><span class="p">)</span>
+</code></pre></div>
+
+<p>See how we added <code>.get()</code> calls only where things might be missing? The albums list might not exist, tracks might not exist, duration might not exist. But we know if albums exists, it's a list, so we can index it with <code>[0]</code>.</p>
+<p>This is the judgment you develop: <strong>use direct access where you're confident, add safety where you're not.</strong></p>
+<hr />
+<h2 id="chapter-7-searching-nested-json">Chapter 7: Searching Nested JSON</h2>
+<h3 id="the-problem-unknown-structure">The Problem: Unknown Structure</h3>
+<p>Everything in Chapter 6 assumed you knew the path: <code>["current"]["temperature"]</code> or <code>["artist"]["albums"][0]</code>. But what if you don't?</p>
+<p>Here's a real scenario. You're given a complex configuration file:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">config</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;version&quot;</span><span class="p">:</span> <span class="s2">&quot;2.0&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;database&quot;</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">&quot;host&quot;</span><span class="p">:</span> <span class="s2">&quot;localhost&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;credentials&quot;</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">&quot;username&quot;</span><span class="p">:</span> <span class="s2">&quot;admin&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;password&quot;</span><span class="p">:</span> <span class="s2">&quot;secret123&quot;</span>
+        <span class="p">}</span>
+    <span class="p">},</span>
+    <span class="s2">&quot;cache&quot;</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">&quot;redis&quot;</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">&quot;host&quot;</span><span class="p">:</span> <span class="s2">&quot;localhost&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;port&quot;</span><span class="p">:</span> <span class="mi">6379</span>
+        <span class="p">}</span>
+    <span class="p">},</span>
+    <span class="s2">&quot;services&quot;</span><span class="p">:</span> <span class="p">[</span>
+        <span class="p">{</span>
+            <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;api&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;host&quot;</span><span class="p">:</span> <span class="s2">&quot;localhost&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;port&quot;</span><span class="p">:</span> <span class="mi">8000</span>
+        <span class="p">},</span>
+        <span class="p">{</span>
+            <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;worker&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;host&quot;</span><span class="p">:</span> <span class="s2">&quot;192.168.1.100&quot;</span>
+        <span class="p">}</span>
+    <span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>Your task:</strong> Find all occurrences of <code>"localhost"</code> in this config.</p>
+<p>You can see them: in <code>database.host</code>, <code>cache.redis.host</code>, and <code>services[0].host</code>. But how do you write code to find them without knowing where they are ahead of time?</p>
+<p>This is where <strong>recursive traversal</strong> comes in. Let's build it step by step.</p>
+<h3 id="first-attempt-a-simple-search">First Attempt: A Simple Search</h3>
+<p>Let's start with the most obvious approach:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">find_value</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
+    <span class="c1"># If this is the value we&#39;re looking for, we found it</span>
+    <span class="k">if</span> <span class="n">data</span> <span class="o">==</span> <span class="n">target</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">True</span>
+
+    <span class="c1"># If it&#39;s a dictionary, check all values</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">find_value</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
+                <span class="k">return</span> <span class="kc">True</span>
+
+    <span class="c1"># If it&#39;s a list, check all items</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">find_value</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
+                <span class="k">return</span> <span class="kc">True</span>
+
+    <span class="k">return</span> <span class="kc">False</span>
+
+<span class="c1"># Test it</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">find_value</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="s2">&quot;localhost&quot;</span><span class="p">))</span>  <span class="c1"># True</span>
+</code></pre></div>
+
+<p>This works! Let's understand what just happened:</p>
+<ol>
+<li>We check if the current data is what we're looking for</li>
+<li>If it's a dictionary, we recursively search all its values</li>
+<li>If it's a list, we recursively search all its items</li>
+<li>Otherwise, it's a primitive (string, number, etc.) and we're done</li>
+</ol>
+<p><strong>This is the same pattern as <code>os.walk()</code></strong>, but adapted for dictionaries and lists instead of directories and files. Remember the four questions?</p>
+<ul>
+<li><strong>WHERE AM I?</strong> → The current <code>data</code> parameter</li>
+<li><strong>WHAT'S HERE?</strong> → We check if <code>data == target</code></li>
+<li><strong>WHERE CAN I GO?</strong> → Dictionary values or list items</li>
+<li><strong>WHAT AM I LOOKING FOR?</strong> → The <code>target</code> value</li>
+</ul>
+<p>But this function only returns True or False. What if you want to know <em>where</em> you found the value?</p>
+<h3 id="second-attempt-tracking-the-path">Second Attempt: Tracking the Path</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">find_paths</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">current_path</span><span class="o">=</span><span class="s2">&quot;root&quot;</span><span class="p">):</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="c1"># Check if current data matches</span>
+    <span class="k">if</span> <span class="n">data</span> <span class="o">==</span> <span class="n">target</span><span class="p">:</span>
+        <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">current_path</span><span class="p">)</span>
+
+    <span class="c1"># Explore dictionary</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">new_path</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">current_path</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">&quot;</span>
+            <span class="n">results</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">find_paths</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">new_path</span><span class="p">))</span>
+
+    <span class="c1"># Explore list</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+            <span class="n">new_path</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">current_path</span><span class="si">}</span><span class="s2">[</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">]&quot;</span>
+            <span class="n">results</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">find_paths</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">new_path</span><span class="p">))</span>
+
+    <span class="k">return</span> <span class="n">results</span>
+
+<span class="c1"># Test it</span>
+<span class="n">paths</span> <span class="o">=</span> <span class="n">find_paths</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="s2">&quot;localhost&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">paths</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Output:</p>
+<div class="codehilite"><pre><span></span><code>root.database.host
+root.cache.redis.host
+root.services[0].host
+</code></pre></div>
+
+<p>Much better! Now we can see exactly where each occurrence lives. Let's trace through one path to understand the recursion:</p>
+<ol>
+<li>Start at <code>root</code>, data is the full config dict</li>
+<li>Not a match, but it's a dict, so explore its values</li>
+<li>Find key <code>"database"</code>, recurse with path <code>"root.database"</code></li>
+<li>That's a dict too, explore its values</li>
+<li>Find key <code>"host"</code>, recurse with path <code>"root.database.host"</code></li>
+<li>Value is <code>"localhost"</code> — that's a match! Add the path to results</li>
+</ol>
+<p>Notice how each recursive call builds the path: <code>"root"</code> → <code>"root.database"</code> → <code>"root.database.host"</code>. This is like building a file path as you descend directories.</p>
+<p>But there's a subtle issue. Let's say you want to find all values for the key <code>"host"</code>, not a specific value. Our current function won't work:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># This won&#39;t help us find all &quot;host&quot; keys</span>
+<span class="n">find_paths</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="s2">&quot;host&quot;</span><span class="p">)</span>  <span class="c1"># Only finds if the VALUE is &quot;host&quot;</span>
+</code></pre></div>
+
+<p>We need a different function.</p>
+<h3 id="third-attempt-searching-by-key">Third Attempt: Searching by Key</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">find_by_key</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">target_key</span><span class="p">,</span> <span class="n">current_path</span><span class="o">=</span><span class="s2">&quot;root&quot;</span><span class="p">):</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">new_path</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">current_path</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">&quot;</span>
+
+            <span class="c1"># If this key matches, record it</span>
+            <span class="k">if</span> <span class="n">key</span> <span class="o">==</span> <span class="n">target_key</span><span class="p">:</span>
+                <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">new_path</span><span class="p">,</span> <span class="n">value</span><span class="p">))</span>
+
+            <span class="c1"># Keep searching deeper</span>
+            <span class="n">results</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">find_by_key</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">target_key</span><span class="p">,</span> <span class="n">new_path</span><span class="p">))</span>
+
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+            <span class="n">new_path</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">current_path</span><span class="si">}</span><span class="s2">[</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">]&quot;</span>
+            <span class="n">results</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">find_by_key</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">target_key</span><span class="p">,</span> <span class="n">new_path</span><span class="p">))</span>
+
+    <span class="k">return</span> <span class="n">results</span>
+
+<span class="c1"># Test it</span>
+<span class="n">hosts</span> <span class="o">=</span> <span class="n">find_by_key</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="s2">&quot;host&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">path</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">hosts</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Output:</p>
+<div class="codehilite"><pre><span></span><code>root.database.host = localhost
+root.cache.redis.host = localhost
+root.services[0].host = localhost
+root.services[1].host = 192.168.1.100
+</code></pre></div>
+
+<p>Perfect! Now we're finding keys, not values. And notice we return tuples: <code>(path, value)</code>, so you get both the location and the data.</p>
+<p>Let's pause and see what changed:</p>
+<ul>
+<li>Before, we checked <code>if data == target</code> (value matching)</li>
+<li>Now, we check <code>if key == target_key</code> (key matching)</li>
+<li>We had to be inside the <code>isinstance(data, dict)</code> block to access keys</li>
+</ul>
+<p>This distinction—searching by value vs. searching by key—is crucial. In file systems, you typically search by filename (like a key). In JSON, you might search by either.</p>
+<h3 id="building-reusable-search-functions">Building Reusable Search Functions</h3>
+<p>Let's create a more flexible tool. What if you want to find all numbers greater than 1000? Or all dictionaries that have a "name" key?</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">find_matching</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">predicate</span><span class="p">,</span> <span class="n">current_path</span><span class="o">=</span><span class="s2">&quot;root&quot;</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Find all values where predicate(value) returns True.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        data: The structure to search</span>
+<span class="sd">        predicate: A function that takes a value and returns bool</span>
+<span class="sd">        current_path: Current location (for tracking)</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        List of (path, value) tuples</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="c1"># Check current value</span>
+    <span class="k">if</span> <span class="n">predicate</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+        <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">current_path</span><span class="p">,</span> <span class="n">data</span><span class="p">))</span>
+
+    <span class="c1"># Recurse into structure</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">new_path</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">current_path</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">&quot;</span>
+            <span class="n">results</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">find_matching</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">predicate</span><span class="p">,</span> <span class="n">new_path</span><span class="p">))</span>
+
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+            <span class="n">new_path</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">current_path</span><span class="si">}</span><span class="s2">[</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">]&quot;</span>
+            <span class="n">results</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">find_matching</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">predicate</span><span class="p">,</span> <span class="n">new_path</span><span class="p">))</span>
+
+    <span class="k">return</span> <span class="n">results</span>
+
+<span class="c1"># Now you can search for anything</span>
+<span class="c1"># Find all ports</span>
+<span class="n">ports</span> <span class="o">=</span> <span class="n">find_matching</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">and</span> <span class="n">v</span> <span class="o">&gt;</span> <span class="mi">1000</span><span class="p">)</span>
+
+<span class="c1"># Find all &quot;localhost&quot; strings</span>
+<span class="n">localhosts</span> <span class="o">=</span> <span class="n">find_matching</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="n">v</span> <span class="o">==</span> <span class="s2">&quot;localhost&quot;</span><span class="p">)</span>
+
+<span class="c1"># Find all dictionaries with a &quot;name&quot; key</span>
+<span class="n">named_objects</span> <span class="o">=</span> <span class="n">find_matching</span><span class="p">(</span>
+    <span class="n">config</span><span class="p">,</span>
+    <span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="s2">&quot;name&quot;</span> <span class="ow">in</span> <span class="n">v</span>
+<span class="p">)</span>
+</code></pre></div>
+
+<p>This is powerful! The <code>predicate</code> is a function you pass in that decides what matches. This pattern is called a <strong>callback function</strong> or <strong>predicate function</strong>.</p>
+<p>Let's refactor one more time to make it even clearer:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">traverse_json</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">callback</span><span class="p">,</span> <span class="n">current_path</span><span class="o">=</span><span class="s2">&quot;root&quot;</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Visit every value in a JSON structure.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        data: The structure to traverse</span>
+<span class="sd">        callback: Called for each value as callback(path, value)</span>
+<span class="sd">        current_path: Current location</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># Visit current value</span>
+    <span class="n">callback</span><span class="p">(</span><span class="n">current_path</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
+
+    <span class="c1"># Recurse into children</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">traverse_json</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">callback</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">current_path</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+            <span class="n">traverse_json</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">callback</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">current_path</span><span class="si">}</span><span class="s2">[</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">]&quot;</span><span class="p">)</span>
+
+<span class="c1"># Use it</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">print_all</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="n">traverse_json</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">print_all</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Now you have a generic traversal function! You can plug in any logic:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Collect all string values</span>
+<span class="n">strings</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">traverse_json</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">p</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="n">strings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
+
+<span class="c1"># Count depth</span>
+<span class="n">max_depth</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># Using list to modify in callback</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">track_depth</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+    <span class="n">depth</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s1">&#39;.&#39;</span><span class="p">)</span> <span class="o">+</span> <span class="n">path</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s1">&#39;[&#39;</span><span class="p">)</span>
+    <span class="n">max_depth</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">max_depth</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">depth</span><span class="p">)</span>
+
+<span class="n">traverse_json</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">track_depth</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Compare this to what we did in Chapter 6. There, we knew the path: <code>config["database"]["host"]</code>. Here, we're exploring every path to find what we need.</p>
+<h3 id="exercise-building-a-json-query-tool">Exercise: Building a JSON Query Tool</h3>
+<p>Here's a nested dataset representing a small company:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">company</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;TechCorp&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;employees&quot;</span><span class="p">:</span> <span class="p">[</span>
+        <span class="p">{</span>
+            <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;Alice&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;Engineer&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;salary&quot;</span><span class="p">:</span> <span class="mi">95000</span><span class="p">,</span>
+            <span class="s2">&quot;projects&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;API&quot;</span><span class="p">,</span> <span class="s2">&quot;Database&quot;</span><span class="p">]</span>
+        <span class="p">},</span>
+        <span class="p">{</span>
+            <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;Bob&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;Designer&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;salary&quot;</span><span class="p">:</span> <span class="mi">85000</span><span class="p">,</span>
+            <span class="s2">&quot;projects&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;Website&quot;</span><span class="p">]</span>
+        <span class="p">},</span>
+        <span class="p">{</span>
+            <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;Charlie&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;Engineer&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;salary&quot;</span><span class="p">:</span> <span class="mi">105000</span><span class="p">,</span>
+            <span class="s2">&quot;projects&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;API&quot;</span><span class="p">,</span> <span class="s2">&quot;Mobile&quot;</span><span class="p">]</span>
+        <span class="p">}</span>
+    <span class="p">],</span>
+    <span class="s2">&quot;departments&quot;</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">&quot;engineering&quot;</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">&quot;budget&quot;</span><span class="p">:</span> <span class="mi">500000</span><span class="p">,</span>
+            <span class="s2">&quot;head&quot;</span><span class="p">:</span> <span class="s2">&quot;Alice&quot;</span>
+        <span class="p">},</span>
+        <span class="s2">&quot;design&quot;</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">&quot;budget&quot;</span><span class="p">:</span> <span class="mi">200000</span><span class="p">,</span>
+            <span class="s2">&quot;head&quot;</span><span class="p">:</span> <span class="s2">&quot;Bob&quot;</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>Your tasks:</strong></p>
+<ol>
+<li>Find all employees with salary &gt; 90000</li>
+<li>Collect all unique project names</li>
+<li>Find the total of all budgets</li>
+<li>Find all dictionaries that have a "name" key</li>
+</ol>
+<p>Try implementing these using the patterns we've built. Here's a starter:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 1. High earners</span>
+<span class="n">high_earners</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">check_salary</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="s2">&quot;salary&quot;</span> <span class="ow">in</span> <span class="n">value</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">value</span><span class="p">[</span><span class="s2">&quot;salary&quot;</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">90000</span><span class="p">:</span>
+            <span class="n">high_earners</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="p">[</span><span class="s2">&quot;name&quot;</span><span class="p">])</span>
+
+<span class="n">traverse_json</span><span class="p">(</span><span class="n">company</span><span class="p">,</span> <span class="n">check_salary</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;High earners:&quot;</span><span class="p">,</span> <span class="n">high_earners</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Solutions:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 1. High earners (improved version)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_high_earners</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">threshold</span><span class="p">):</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">check</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="n">value</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;salary&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">threshold</span><span class="p">:</span>
+            <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="p">[</span><span class="s2">&quot;name&quot;</span><span class="p">])</span>
+    <span class="n">traverse_json</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">check</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">results</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">find_high_earners</span><span class="p">(</span><span class="n">company</span><span class="p">,</span> <span class="mi">90000</span><span class="p">))</span>  <span class="c1"># [&#39;Alice&#39;, &#39;Charlie&#39;]</span>
+
+<span class="c1"># 2. Unique projects</span>
+<span class="n">projects</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">collect_projects</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">list</span><span class="p">)</span> <span class="ow">and</span> <span class="s2">&quot;projects&quot;</span> <span class="ow">in</span> <span class="n">path</span><span class="p">:</span>
+        <span class="n">projects</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+
+<span class="n">traverse_json</span><span class="p">(</span><span class="n">company</span><span class="p">,</span> <span class="n">collect_projects</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">projects</span><span class="p">))</span>  <span class="c1"># [&#39;API&#39;, &#39;Database&#39;, &#39;Mobile&#39;, &#39;Website&#39;]</span>
+
+<span class="c1"># 3. Total budget</span>
+<span class="n">total</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">sum_budgets</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+    <span class="k">if</span> <span class="s2">&quot;budget&quot;</span> <span class="ow">in</span> <span class="n">path</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="n">total</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+=</span> <span class="n">value</span>
+
+<span class="n">traverse_json</span><span class="p">(</span><span class="n">company</span><span class="p">,</span> <span class="n">sum_budgets</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Total budget: $</span><span class="si">{</span><span class="n">total</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>  <span class="c1"># $700000</span>
+
+<span class="c1"># 4. Dictionaries with &quot;name&quot; key</span>
+<span class="n">named</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_named</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="s2">&quot;name&quot;</span> <span class="ow">in</span> <span class="n">value</span><span class="p">:</span>
+        <span class="n">named</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">path</span><span class="p">,</span> <span class="n">value</span><span class="p">[</span><span class="s2">&quot;name&quot;</span><span class="p">]))</span>
+
+<span class="n">traverse_json</span><span class="p">(</span><span class="n">company</span><span class="p">,</span> <span class="n">find_named</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">path</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">named</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Notice how each solution follows the same structure:</p>
+<ol>
+<li>Define what you're collecting</li>
+<li>Write a callback that checks and collects</li>
+<li>Traverse the data with your callback</li>
+<li>Return or print the results</li>
+</ol>
+<p>This is the power of separating <strong>traversal</strong> (visiting everything) from <strong>logic</strong> (deciding what to do at each node).</p>
+<hr />
+<h2 id="chapter-8-transforming-nested-data">Chapter 8: Transforming Nested Data</h2>
+<h3 id="structure-reshaping-patterns">Structure Reshaping Patterns</h3>
+<p>So far we've navigated and searched. Now let's transform data—take one structure and build a different one.</p>
+<p><strong>The problem:</strong> You have a nested API response and need to flatten it for a database or spreadsheet:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">api_response</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;users&quot;</span><span class="p">:</span> <span class="p">[</span>
+        <span class="p">{</span>
+            <span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
+            <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;Alice&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;address&quot;</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s2">&quot;city&quot;</span><span class="p">:</span> <span class="s2">&quot;Portland&quot;</span><span class="p">,</span>
+                <span class="s2">&quot;state&quot;</span><span class="p">:</span> <span class="s2">&quot;OR&quot;</span>
+            <span class="p">}</span>
+        <span class="p">},</span>
+        <span class="p">{</span>
+            <span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
+            <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;Bob&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;address&quot;</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s2">&quot;city&quot;</span><span class="p">:</span> <span class="s2">&quot;Seattle&quot;</span><span class="p">,</span>
+                <span class="s2">&quot;state&quot;</span><span class="p">:</span> <span class="s2">&quot;WA&quot;</span>
+            <span class="p">}</span>
+        <span class="p">}</span>
+    <span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>Goal:</strong> Convert this into a flat list:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">[</span>
+    <span class="p">{</span><span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;Alice&quot;</span><span class="p">,</span> <span class="s2">&quot;city&quot;</span><span class="p">:</span> <span class="s2">&quot;Portland&quot;</span><span class="p">,</span> <span class="s2">&quot;state&quot;</span><span class="p">:</span> <span class="s2">&quot;OR&quot;</span><span class="p">},</span>
+    <span class="p">{</span><span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;Bob&quot;</span><span class="p">,</span> <span class="s2">&quot;city&quot;</span><span class="p">:</span> <span class="s2">&quot;Seattle&quot;</span><span class="p">,</span> <span class="s2">&quot;state&quot;</span><span class="p">:</span> <span class="s2">&quot;WA&quot;</span><span class="p">}</span>
+<span class="p">]</span>
+</code></pre></div>
+
+<p><strong>First approach</strong> (when you know the structure):</p>
+<div class="codehilite"><pre><span></span><code><span class="n">flat_users</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">user</span> <span class="ow">in</span> <span class="n">api_response</span><span class="p">[</span><span class="s2">&quot;users&quot;</span><span class="p">]:</span>
+    <span class="n">flat_user</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="n">user</span><span class="p">[</span><span class="s2">&quot;id&quot;</span><span class="p">],</span>
+        <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="n">user</span><span class="p">[</span><span class="s2">&quot;name&quot;</span><span class="p">],</span>
+        <span class="s2">&quot;city&quot;</span><span class="p">:</span> <span class="n">user</span><span class="p">[</span><span class="s2">&quot;address&quot;</span><span class="p">][</span><span class="s2">&quot;city&quot;</span><span class="p">],</span>
+        <span class="s2">&quot;state&quot;</span><span class="p">:</span> <span class="n">user</span><span class="p">[</span><span class="s2">&quot;address&quot;</span><span class="p">][</span><span class="s2">&quot;state&quot;</span><span class="p">]</span>
+    <span class="p">}</span>
+    <span class="n">flat_users</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">flat_user</span><span class="p">)</span>
+</code></pre></div>
+
+<p>This works great! It's explicit, readable, and handles this specific structure perfectly. But what if the address is sometimes missing?</p>
+<p><strong>Second approach</strong> (defensive):</p>
+<div class="codehilite"><pre><span></span><code><span class="n">flat_users</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">user</span> <span class="ow">in</span> <span class="n">api_response</span><span class="p">[</span><span class="s2">&quot;users&quot;</span><span class="p">]:</span>
+    <span class="n">address</span> <span class="o">=</span> <span class="n">user</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;address&quot;</span><span class="p">,</span> <span class="p">{})</span>
+    <span class="n">flat_user</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="n">user</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;id&quot;</span><span class="p">),</span>
+        <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="n">user</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;name&quot;</span><span class="p">),</span>
+        <span class="s2">&quot;city&quot;</span><span class="p">:</span> <span class="n">address</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;city&quot;</span><span class="p">),</span>
+        <span class="s2">&quot;state&quot;</span><span class="p">:</span> <span class="n">address</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;state&quot;</span><span class="p">)</span>
+    <span class="p">}</span>
+    <span class="n">flat_users</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">flat_user</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Better. Now if <code>address</code> is missing, we get an empty dict, and <code>city</code> and <code>state</code> become None instead of crashing.</p>
+<p>But let's say the structure varies wildly—sometimes address is nested, sometimes it's flat, sometimes there's additional metadata. Writing custom code for every variation is tedious.</p>
+<p>Let's build something more general.</p>
+<h3 id="generic-flattening">Generic Flattening</h3>
+<p>Here's a function that flattens any nested dictionary:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">flatten_dict</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">parent_key</span><span class="o">=</span><span class="s1">&#39;&#39;</span><span class="p">,</span> <span class="n">separator</span><span class="o">=</span><span class="s1">&#39;_&#39;</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Flatten a nested dictionary.</span>
+
+<span class="sd">    Example:</span>
+<span class="sd">        {&quot;a&quot;: {&quot;b&quot;: 1}} -&gt; {&quot;a_b&quot;: 1}</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">items</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">new_key</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">parent_key</span><span class="si">}{</span><span class="n">separator</span><span class="si">}{</span><span class="n">key</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">if</span> <span class="n">parent_key</span> <span class="k">else</span> <span class="n">key</span>
+
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="c1"># Recurse into nested dict</span>
+            <span class="n">items</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">flatten_dict</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">new_key</span><span class="p">,</span> <span class="n">separator</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">())</span>
+        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+            <span class="c1"># For simplicity, convert list to comma-separated string</span>
+            <span class="n">items</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">new_key</span><span class="p">,</span> <span class="s1">&#39;, &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">))))</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">items</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">new_key</span><span class="p">,</span> <span class="n">value</span><span class="p">))</span>
+
+    <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="n">items</span><span class="p">)</span>
+
+<span class="c1"># Test it</span>
+<span class="n">user</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;Alice&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;address&quot;</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">&quot;city&quot;</span><span class="p">:</span> <span class="s2">&quot;Portland&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;state&quot;</span><span class="p">:</span> <span class="s2">&quot;OR&quot;</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">flat</span> <span class="o">=</span> <span class="n">flatten_dict</span><span class="p">(</span><span class="n">user</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">flat</span><span class="p">)</span>
+<span class="c1"># {&#39;id&#39;: 1, &#39;name&#39;: &#39;Alice&#39;, &#39;address_city&#39;: &#39;Portland&#39;, &#39;address_state&#39;: &#39;OR&#39;}</span>
+</code></pre></div>
+
+<p>Look at the recursion pattern:</p>
+<ol>
+<li>For each key-value pair, build a new key name (<code>address_city</code>)</li>
+<li>If the value is a dict, recurse with the new key as the parent</li>
+<li>Otherwise, add the flattened key-value pair</li>
+</ol>
+<p>Let's trace through one path:</p>
+<ul>
+<li>Start with <code>key="address"</code>, <code>value={"city": "Portland", ...}</code></li>
+<li>It's a dict, so recurse with <code>parent_key="address"</code></li>
+<li>Now <code>key="city"</code>, <code>value="Portland"</code></li>
+<li>Build <code>new_key = "address_city"</code></li>
+<li>Not a dict, so add <code>("address_city", "Portland")</code> to items</li>
+</ul>
+<p>This is recursive traversal in action! Instead of collecting matches, we're building a new structure.</p>
+<p>Now apply it to the full dataset:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">flat_users</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">user</span> <span class="ow">in</span> <span class="n">api_response</span><span class="p">[</span><span class="s2">&quot;users&quot;</span><span class="p">]:</span>
+    <span class="n">flat_users</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">flatten_dict</span><span class="p">(</span><span class="n">user</span><span class="p">))</span>
+
+<span class="k">for</span> <span class="n">user</span> <span class="ow">in</span> <span class="n">flat_users</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">user</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Output:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span><span class="err">&#39;</span><span class="nx">id</span><span class="err">&#39;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="err">&#39;</span><span class="nx">name</span><span class="err">&#39;</span><span class="p">:</span><span class="w"> </span><span class="err">&#39;</span><span class="nx">Alice</span><span class="err">&#39;</span><span class="p">,</span><span class="w"> </span><span class="err">&#39;</span><span class="nx">address_city</span><span class="err">&#39;</span><span class="p">:</span><span class="w"> </span><span class="err">&#39;</span><span class="nx">Portland</span><span class="err">&#39;</span><span class="p">,</span><span class="w"> </span><span class="err">&#39;</span><span class="nx">address_state</span><span class="err">&#39;</span><span class="p">:</span><span class="w"> </span><span class="err">&#39;</span><span class="nx">OR</span><span class="err">&#39;</span><span class="p">}</span>
+<span class="p">{</span><span class="err">&#39;</span><span class="nx">id</span><span class="err">&#39;</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="err">&#39;</span><span class="nx">name</span><span class="err">&#39;</span><span class="p">:</span><span class="w"> </span><span class="err">&#39;</span><span class="nx">Bob</span><span class="err">&#39;</span><span class="p">,</span><span class="w"> </span><span class="err">&#39;</span><span class="nx">address_city</span><span class="err">&#39;</span><span class="p">:</span><span class="w"> </span><span class="err">&#39;</span><span class="nx">Seattle</span><span class="err">&#39;</span><span class="p">,</span><span class="w"> </span><span class="err">&#39;</span><span class="nx">address_state</span><span class="err">&#39;</span><span class="p">:</span><span class="w"> </span><span class="err">&#39;</span><span class="nx">WA</span><span class="err">&#39;</span><span class="p">}</span>
+</code></pre></div>
+
+<h3 id="grouping-by-nested-values">Grouping by Nested Values</h3>
+<p>Here's another common transformation: you have a flat list and want to group it by some nested value.</p>
+<p><strong>The data:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">sales</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">{</span><span class="s2">&quot;product&quot;</span><span class="p">:</span> <span class="s2">&quot;Widget&quot;</span><span class="p">,</span> <span class="s2">&quot;region&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;West&quot;</span><span class="p">,</span> <span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span> <span class="s2">&quot;amount&quot;</span><span class="p">:</span> <span class="mi">100</span><span class="p">},</span>
+    <span class="p">{</span><span class="s2">&quot;product&quot;</span><span class="p">:</span> <span class="s2">&quot;Gadget&quot;</span><span class="p">,</span> <span class="s2">&quot;region&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;East&quot;</span><span class="p">,</span> <span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="mi">2</span><span class="p">},</span> <span class="s2">&quot;amount&quot;</span><span class="p">:</span> <span class="mi">150</span><span class="p">},</span>
+    <span class="p">{</span><span class="s2">&quot;product&quot;</span><span class="p">:</span> <span class="s2">&quot;Widget&quot;</span><span class="p">,</span> <span class="s2">&quot;region&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;West&quot;</span><span class="p">,</span> <span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span> <span class="s2">&quot;amount&quot;</span><span class="p">:</span> <span class="mi">200</span><span class="p">},</span>
+    <span class="p">{</span><span class="s2">&quot;product&quot;</span><span class="p">:</span> <span class="s2">&quot;Gadget&quot;</span><span class="p">,</span> <span class="s2">&quot;region&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;West&quot;</span><span class="p">,</span> <span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span> <span class="s2">&quot;amount&quot;</span><span class="p">:</span> <span class="mi">120</span><span class="p">},</span>
+<span class="p">]</span>
+</code></pre></div>
+
+<p><strong>Goal:</strong> Group sales by region name.</p>
+<p><strong>First approach</strong> (direct):</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
+
+<span class="n">grouped</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">sale</span> <span class="ow">in</span> <span class="n">sales</span><span class="p">:</span>
+    <span class="n">region_name</span> <span class="o">=</span> <span class="n">sale</span><span class="p">[</span><span class="s2">&quot;region&quot;</span><span class="p">][</span><span class="s2">&quot;name&quot;</span><span class="p">]</span>
+    <span class="n">grouped</span><span class="p">[</span><span class="n">region_name</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">sale</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">region</span><span class="p">,</span> <span class="n">items</span> <span class="ow">in</span> <span class="n">grouped</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">item</span><span class="p">[</span><span class="s2">&quot;amount&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">items</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">region</span><span class="si">}</span><span class="s2">: $</span><span class="si">{</span><span class="n">total</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Output:</p>
+<div class="codehilite"><pre><span></span><code>West: $420
+East: $150
+</code></pre></div>
+
+<p>Clean and straightforward! When you know the structure (<code>sale["region"]["name"]</code>), direct access is perfect.</p>
+<p>But what if you want to make this generic—group by any nested path?</p>
+<p><strong>Second approach</strong> (generic):</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_nested_value</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Get a value from a nested dict using a path like &quot;region.name&quot;.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">&#39;.&#39;</span><span class="p">)</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="n">data</span>
+    <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="n">value</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">group_by_nested</span><span class="p">(</span><span class="n">items</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Group items by a nested key path.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">grouped</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">items</span><span class="p">:</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="n">get_nested_value</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">grouped</span><span class="p">[</span><span class="n">key</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="n">grouped</span><span class="p">)</span>
+
+<span class="c1"># Use it</span>
+<span class="n">by_region</span> <span class="o">=</span> <span class="n">group_by_nested</span><span class="p">(</span><span class="n">sales</span><span class="p">,</span> <span class="s2">&quot;region.name&quot;</span><span class="p">)</span>
+<span class="n">by_product</span> <span class="o">=</span> <span class="n">group_by_nested</span><span class="p">(</span><span class="n">sales</span><span class="p">,</span> <span class="s2">&quot;product&quot;</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;By region:&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">region</span><span class="p">,</span> <span class="n">items</span> <span class="ow">in</span> <span class="n">by_region</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  </span><span class="si">{</span><span class="n">region</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">)</span><span class="si">}</span><span class="s2"> sales&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>The <code>get_nested_value</code> function walks a path by splitting on dots: <code>"region.name"</code> becomes <code>["region", "name"]</code>, then accesses <code>data["region"]["name"]</code>.</p>
+<p>This is like our directory traversal, but instead of recursing into all children, we're following one specific path.</p>
+<h3 id="handling-missing-data-gracefully">Handling Missing Data Gracefully</h3>
+<p>Real-world data is messy. Keys are missing, values are null, types are inconsistent. Let's handle that.</p>
+<p><strong>The problem:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">messy_data</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">{</span><span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;Alice&quot;</span><span class="p">,</span> <span class="s2">&quot;age&quot;</span><span class="p">:</span> <span class="mi">30</span><span class="p">,</span> <span class="s2">&quot;email&quot;</span><span class="p">:</span> <span class="s2">&quot;alice@example.com&quot;</span><span class="p">},</span>
+    <span class="p">{</span><span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;Bob&quot;</span><span class="p">,</span> <span class="s2">&quot;email&quot;</span><span class="p">:</span> <span class="kc">None</span><span class="p">},</span>  <span class="c1"># Missing age, null email</span>
+    <span class="p">{</span><span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;Charlie&quot;</span><span class="p">,</span> <span class="s2">&quot;age&quot;</span><span class="p">:</span> <span class="s2">&quot;unknown&quot;</span><span class="p">},</span>  <span class="c1"># Age is a string</span>
+    <span class="p">{</span><span class="s2">&quot;age&quot;</span><span class="p">:</span> <span class="mi">40</span><span class="p">,</span> <span class="s2">&quot;email&quot;</span><span class="p">:</span> <span class="s2">&quot;nobody@example.com&quot;</span><span class="p">}</span>  <span class="c1"># Missing name</span>
+<span class="p">]</span>
+</code></pre></div>
+
+<p><strong>Goal:</strong> Extract ages as integers, defaulting to 0 for missing or invalid data.</p>
+<p><strong>Try-Except approach:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">ages</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">person</span> <span class="ow">in</span> <span class="n">messy_data</span><span class="p">:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">age</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">person</span><span class="p">[</span><span class="s2">&quot;age&quot;</span><span class="p">])</span>
+        <span class="n">ages</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">age</span><span class="p">)</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">KeyError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">):</span>
+        <span class="n">ages</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">ages</span><span class="p">)</span>  <span class="c1"># [30, 0, 0, 40]</span>
+</code></pre></div>
+
+<p>This works. Any error—missing key, wrong type, bad value—results in 0. The <code>try-except</code> catches everything and provides a fallback.</p>
+<p><strong>Defensive checks approach:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">ages</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">person</span> <span class="ow">in</span> <span class="n">messy_data</span><span class="p">:</span>
+    <span class="n">age</span> <span class="o">=</span> <span class="n">person</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;age&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">age</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="n">ages</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">age</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">age</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">age</span><span class="o">.</span><span class="n">isdigit</span><span class="p">():</span>
+        <span class="n">ages</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">age</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">ages</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">ages</span><span class="p">)</span>  <span class="c1"># [30, 0, 0, 40]</span>
+</code></pre></div>
+
+<p>This is more explicit. We check each condition: is it already an int? Is it a string that looks like a number? Otherwise, default to 0.</p>
+<p><strong>Which is better?</strong></p>
+<p>It depends on your situation:</p>
+<ul>
+<li><strong>Try-except</strong> is shorter and catches unexpected errors</li>
+<li><strong>Defensive checks</strong> are more explicit about what's expected</li>
+</ul>
+<p>In practice, I often start with defensive checks while developing (so I see exactly what's happening), then refactor to try-except in production (so the code is more concise and resilient).</p>
+<p>Here's a hybrid that logs problems:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">ages</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">person</span> <span class="ow">in</span> <span class="n">messy_data</span><span class="p">:</span>
+    <span class="n">age</span> <span class="o">=</span> <span class="n">person</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;age&quot;</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">ages</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">age</span><span class="p">))</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Warning: Invalid age for </span><span class="si">{</span><span class="n">person</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;name&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;unknown&#39;</span><span class="p">)</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">age</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">ages</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Now you see what's wrong while still handling it gracefully.</p>
+<h3 id="performance-when-to-use-libraries">Performance: When to Use Libraries</h3>
+<p>Everything we've built works, but Python has libraries that do this faster and more robustly. Let's compare.</p>
+<p><strong>Our flatten function:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">result</span> <span class="o">=</span> <span class="p">[</span><span class="n">flatten_dict</span><span class="p">(</span><span class="n">user</span><span class="p">)</span> <span class="k">for</span> <span class="n">user</span> <span class="ow">in</span> <span class="n">api_response</span><span class="p">[</span><span class="s2">&quot;users&quot;</span><span class="p">]]</span>
+</code></pre></div>
+
+<p><strong>Using pandas:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="c1"># Normalize nested JSON</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">json_normalize</span><span class="p">(</span><span class="n">api_response</span><span class="p">[</span><span class="s2">&quot;users&quot;</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Output:</p>
+<div class="codehilite"><pre><span></span><code><span class="w">   </span><span class="nx">id</span><span class="w">   </span><span class="nx">name</span><span class="w"> </span><span class="nx">address</span><span class="p">.</span><span class="nx">city</span><span class="w"> </span><span class="nx">address</span><span class="p">.</span><span class="nx">state</span>
+<span class="mi">0</span><span class="w">   </span><span class="mi">1</span><span class="w">  </span><span class="nx">Alice</span><span class="w">     </span><span class="nx">Portland</span><span class="w">            </span><span class="nx">OR</span>
+<span class="mi">1</span><span class="w">   </span><span class="mi">2</span><span class="w">    </span><span class="nx">Bob</span><span class="w">      </span><span class="nx">Seattle</span><span class="w">            </span><span class="nx">WA</span>
+</code></pre></div>
+
+<p>Pandas creates a DataFrame with columns like <code>address.city</code> automatically. If you need a list of dicts:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">result</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(</span><span class="s1">&#39;records&#39;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>When to use which?</strong></p>
+<ul>
+<li><strong>Custom code:</strong> When the transformation is simple and specific</li>
+<li><strong>Pandas:</strong> When you need to flatten, analyze, or export to CSV/Excel
+  <strong>jsonpath-ng:</strong> When you need complex queries across unknown structures</li>
+<li><strong>glom:</strong> When you need sophisticated transformation pipelines</li>
+</ul>
+<p>Let's see these libraries in action.</p>
+<p><strong>Using jsonpath-ng for complex queries:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">jsonpath_ng</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse</span>
+
+<span class="c1"># Find all cities anywhere in the structure</span>
+<span class="n">expr</span> <span class="o">=</span> <span class="n">parse</span><span class="p">(</span><span class="s1">&#39;$..city&#39;</span><span class="p">)</span>
+<span class="n">cities</span> <span class="o">=</span> <span class="p">[</span><span class="n">match</span><span class="o">.</span><span class="n">value</span> <span class="k">for</span> <span class="n">match</span> <span class="ow">in</span> <span class="n">expr</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">api_response</span><span class="p">)]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">cities</span><span class="p">)</span>  <span class="c1"># [&#39;Portland&#39;, &#39;Seattle&#39;]</span>
+
+<span class="c1"># Find all users with a specific city</span>
+<span class="n">expr</span> <span class="o">=</span> <span class="n">parse</span><span class="p">(</span><span class="s1">&#39;$.users[?(@.address.city==&quot;Portland&quot;)]&#39;</span><span class="p">)</span>
+<span class="n">portland_users</span> <span class="o">=</span> <span class="p">[</span><span class="n">match</span><span class="o">.</span><span class="n">value</span> <span class="k">for</span> <span class="n">match</span> <span class="ow">in</span> <span class="n">expr</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">api_response</span><span class="p">)]</span>
+</code></pre></div>
+
+<p>This is powerful when you don't know the exact structure but know what you're looking for. The <code>$..city</code> means "find 'city' at any depth," similar to our recursive search.</p>
+<p><strong>Using glom for transformations:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">glom</span><span class="w"> </span><span class="kn">import</span> <span class="n">glom</span><span class="p">,</span> <span class="n">Coalesce</span>
+
+<span class="n">spec</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s1">&#39;users&#39;</span><span class="p">:</span> <span class="p">[(</span><span class="s1">&#39;users&#39;</span><span class="p">,</span> <span class="p">[{</span>
+        <span class="s1">&#39;id&#39;</span><span class="p">:</span> <span class="s1">&#39;id&#39;</span><span class="p">,</span>
+        <span class="s1">&#39;name&#39;</span><span class="p">:</span> <span class="s1">&#39;name&#39;</span><span class="p">,</span>
+        <span class="s1">&#39;city&#39;</span><span class="p">:</span> <span class="p">(</span><span class="s1">&#39;address.city&#39;</span><span class="p">,</span> <span class="n">Coalesce</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s1">&#39;Unknown&#39;</span><span class="p">)),</span>
+        <span class="s1">&#39;state&#39;</span><span class="p">:</span> <span class="s1">&#39;address.state&#39;</span>
+    <span class="p">}])]</span>
+<span class="p">}</span>
+
+<span class="n">result</span> <span class="o">=</span> <span class="n">glom</span><span class="p">(</span><span class="n">api_response</span><span class="p">,</span> <span class="n">spec</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Glom lets you declare the transformation you want. <code>Coalesce</code> handles missing data by trying multiple paths or providing defaults.</p>
+<p><strong>So which should you use?</strong></p>
+<p>Here's my decision tree:</p>
+<ol>
+<li><strong>Do you know the exact structure?</strong> → Use direct access (<code>data["key"]["subkey"]</code>)</li>
+<li><strong>Is it a one-time script?</strong> → Custom code is fine, don't overthink it</li>
+<li><strong>Do you need to flatten for CSV/database?</strong> → Use pandas</li>
+<li><strong>Are you searching unknown structures repeatedly?</strong> → Use jsonpath-ng</li>
+<li><strong>Do you have complex transformation rules?</strong> → Use glom</li>
+</ol>
+<p>Most importantly: <strong>start simple, add complexity only when needed.</strong> A straightforward loop with direct access beats an over-engineered solution that nobody understands.</p>
+<h3 id="exercise-normalizing-messy-api-data">Exercise: Normalizing Messy API Data</h3>
+<p>You're building a dashboard that aggregates data from multiple social media APIs. Each has a different structure:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">twitter_data</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;posts&quot;</span><span class="p">:</span> <span class="p">[</span>
+        <span class="p">{</span>
+            <span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="s2">&quot;t1&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;user&quot;</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s2">&quot;username&quot;</span><span class="p">:</span> <span class="s2">&quot;alice&quot;</span><span class="p">,</span>
+                <span class="s2">&quot;followers&quot;</span><span class="p">:</span> <span class="mi">1500</span>
+            <span class="p">},</span>
+            <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;Hello world!&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;metrics&quot;</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s2">&quot;likes&quot;</span><span class="p">:</span> <span class="mi">42</span><span class="p">,</span>
+                <span class="s2">&quot;retweets&quot;</span><span class="p">:</span> <span class="mi">7</span>
+            <span class="p">}</span>
+        <span class="p">},</span>
+        <span class="p">{</span>
+            <span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="s2">&quot;t2&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;user&quot;</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s2">&quot;username&quot;</span><span class="p">:</span> <span class="s2">&quot;bob&quot;</span><span class="p">,</span>
+                <span class="s2">&quot;followers&quot;</span><span class="p">:</span> <span class="mi">300</span>
+            <span class="p">},</span>
+            <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;Great day!&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;metrics&quot;</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s2">&quot;likes&quot;</span><span class="p">:</span> <span class="mi">15</span><span class="p">,</span>
+                <span class="s2">&quot;retweets&quot;</span><span class="p">:</span> <span class="mi">2</span>
+            <span class="p">}</span>
+        <span class="p">}</span>
+    <span class="p">]</span>
+<span class="p">}</span>
+
+<span class="n">instagram_data</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;items&quot;</span><span class="p">:</span> <span class="p">[</span>
+        <span class="p">{</span>
+            <span class="s2">&quot;post_id&quot;</span><span class="p">:</span> <span class="s2">&quot;i1&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;author&quot;</span><span class="p">:</span> <span class="s2">&quot;charlie&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;author_followers&quot;</span><span class="p">:</span> <span class="mi">5000</span><span class="p">,</span>
+            <span class="s2">&quot;text&quot;</span><span class="p">:</span> <span class="s2">&quot;Check this out!&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;engagement&quot;</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s2">&quot;likes&quot;</span><span class="p">:</span> <span class="mi">230</span><span class="p">,</span>
+                <span class="s2">&quot;comments&quot;</span><span class="p">:</span> <span class="mi">12</span>
+            <span class="p">}</span>
+        <span class="p">},</span>
+        <span class="p">{</span>
+            <span class="s2">&quot;post_id&quot;</span><span class="p">:</span> <span class="s2">&quot;i2&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;author&quot;</span><span class="p">:</span> <span class="s2">&quot;diana&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;author_followers&quot;</span><span class="p">:</span> <span class="mi">800</span><span class="p">,</span>
+            <span class="s2">&quot;text&quot;</span><span class="p">:</span> <span class="s2">&quot;Amazing!&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;engagement&quot;</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s2">&quot;likes&quot;</span><span class="p">:</span> <span class="mi">67</span>
+                <span class="c1"># Note: comments missing</span>
+            <span class="p">}</span>
+        <span class="p">}</span>
+    <span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>Your goal:</strong> Normalize both into this unified format:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">[</span>
+    <span class="p">{</span>
+        <span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="s2">&quot;t1&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;platform&quot;</span><span class="p">:</span> <span class="s2">&quot;twitter&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;username&quot;</span><span class="p">:</span> <span class="s2">&quot;alice&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;followers&quot;</span><span class="p">:</span> <span class="mi">1500</span><span class="p">,</span>
+        <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;Hello world!&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;likes&quot;</span><span class="p">:</span> <span class="mi">42</span><span class="p">,</span>
+        <span class="s2">&quot;engagement_score&quot;</span><span class="p">:</span> <span class="mi">49</span>  <span class="c1"># likes + retweets</span>
+    <span class="p">},</span>
+    <span class="c1"># ... more posts</span>
+<span class="p">]</span>
+</code></pre></div>
+
+<p><strong>Requirements:</strong></p>
+<ol>
+<li>Handle missing fields (like Instagram comments) gracefully</li>
+<li>Calculate engagement_score (Twitter: likes + retweets, Instagram: likes + comments)</li>
+<li>Default to 0 for missing numeric values</li>
+</ol>
+<p><strong>Try building this yourself before looking at the solution.</strong></p>
+<p>Here's a starter approach:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">normalize_twitter</span><span class="p">(</span><span class="n">post</span><span class="p">):</span>
+    <span class="c1"># Extract and transform one Twitter post</span>
+    <span class="k">pass</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">normalize_instagram</span><span class="p">(</span><span class="n">item</span><span class="p">):</span>
+    <span class="c1"># Extract and transform one Instagram item</span>
+    <span class="k">pass</span>
+
+<span class="c1"># Then combine</span>
+<span class="n">all_posts</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">post</span> <span class="ow">in</span> <span class="n">twitter_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;posts&quot;</span><span class="p">,</span> <span class="p">[]):</span>
+    <span class="n">all_posts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">normalize_twitter</span><span class="p">(</span><span class="n">post</span><span class="p">))</span>
+
+<span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">instagram_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;items&quot;</span><span class="p">,</span> <span class="p">[]):</span>
+    <span class="n">all_posts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">normalize_instagram</span><span class="p">(</span><span class="n">item</span><span class="p">))</span>
+</code></pre></div>
+
+<p><strong>Solution:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">normalize_twitter</span><span class="p">(</span><span class="n">post</span><span class="p">):</span>
+    <span class="n">metrics</span> <span class="o">=</span> <span class="n">post</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;metrics&quot;</span><span class="p">,</span> <span class="p">{})</span>
+    <span class="n">user</span> <span class="o">=</span> <span class="n">post</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="p">{})</span>
+
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="n">post</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;id&quot;</span><span class="p">),</span>
+        <span class="s2">&quot;platform&quot;</span><span class="p">:</span> <span class="s2">&quot;twitter&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;username&quot;</span><span class="p">:</span> <span class="n">user</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;username&quot;</span><span class="p">),</span>
+        <span class="s2">&quot;followers&quot;</span><span class="p">:</span> <span class="n">user</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;followers&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
+        <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">post</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;content&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">),</span>
+        <span class="s2">&quot;likes&quot;</span><span class="p">:</span> <span class="n">metrics</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;likes&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
+        <span class="s2">&quot;engagement_score&quot;</span><span class="p">:</span> <span class="n">metrics</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;likes&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="n">metrics</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;retweets&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="p">}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">normalize_instagram</span><span class="p">(</span><span class="n">item</span><span class="p">):</span>
+    <span class="n">engagement</span> <span class="o">=</span> <span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;engagement&quot;</span><span class="p">,</span> <span class="p">{})</span>
+
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;post_id&quot;</span><span class="p">),</span>
+        <span class="s2">&quot;platform&quot;</span><span class="p">:</span> <span class="s2">&quot;instagram&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;username&quot;</span><span class="p">:</span> <span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;author&quot;</span><span class="p">),</span>
+        <span class="s2">&quot;followers&quot;</span><span class="p">:</span> <span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;author_followers&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
+        <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;text&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">),</span>
+        <span class="s2">&quot;likes&quot;</span><span class="p">:</span> <span class="n">engagement</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;likes&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
+        <span class="s2">&quot;engagement_score&quot;</span><span class="p">:</span> <span class="n">engagement</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;likes&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="n">engagement</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;comments&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="p">}</span>
+
+<span class="c1"># Combine everything</span>
+<span class="n">all_posts</span> <span class="o">=</span> <span class="p">[]</span>
+
+<span class="k">for</span> <span class="n">post</span> <span class="ow">in</span> <span class="n">twitter_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;posts&quot;</span><span class="p">,</span> <span class="p">[]):</span>
+    <span class="n">all_posts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">normalize_twitter</span><span class="p">(</span><span class="n">post</span><span class="p">))</span>
+
+<span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">instagram_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;items&quot;</span><span class="p">,</span> <span class="p">[]):</span>
+    <span class="n">all_posts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">normalize_instagram</span><span class="p">(</span><span class="n">item</span><span class="p">))</span>
+
+<span class="c1"># Sort by engagement</span>
+<span class="n">all_posts</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="n">p</span><span class="p">[</span><span class="s2">&quot;engagement_score&quot;</span><span class="p">],</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="c1"># Display top posts</span>
+<span class="k">for</span> <span class="n">post</span> <span class="ow">in</span> <span class="n">all_posts</span><span class="p">[:</span><span class="mi">3</span><span class="p">]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">post</span><span class="p">[</span><span class="s1">&#39;platform&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">post</span><span class="p">[</span><span class="s1">&#39;username&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> - </span><span class="si">{</span><span class="n">post</span><span class="p">[</span><span class="s1">&#39;engagement_score&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> engagement&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Output:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">instagram</span><span class="o">:</span><span class="w"> </span><span class="n">charlie</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">242</span><span class="w"> </span><span class="n">engagement</span>
+<span class="n">instagram</span><span class="o">:</span><span class="w"> </span><span class="n">diana</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">67</span><span class="w"> </span><span class="n">engagement</span>
+<span class="n">twitter</span><span class="o">:</span><span class="w"> </span><span class="n">alice</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">49</span><span class="w"> </span><span class="n">engagement</span>
+</code></pre></div>
+
+<p>Notice the patterns we used:</p>
+<ul>
+<li><strong><code>.get()</code> with defaults</strong> for all numeric fields</li>
+<li><strong>Separate functions</strong> for each platform's structure</li>
+<li><strong>Consistent output structure</strong> so the rest of your code doesn't care about the source</li>
+</ul>
+<p>Now let's make a deliberate mistake and fix it with a test. Here's a version without proper defaults:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">normalize_twitter_buggy</span><span class="p">(</span><span class="n">post</span><span class="p">):</span>
+    <span class="c1"># BUG: Assumes metrics always exists</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="n">post</span><span class="p">[</span><span class="s2">&quot;id&quot;</span><span class="p">],</span>
+        <span class="s2">&quot;platform&quot;</span><span class="p">:</span> <span class="s2">&quot;twitter&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;username&quot;</span><span class="p">:</span> <span class="n">post</span><span class="p">[</span><span class="s2">&quot;user&quot;</span><span class="p">][</span><span class="s2">&quot;username&quot;</span><span class="p">],</span>
+        <span class="s2">&quot;followers&quot;</span><span class="p">:</span> <span class="n">post</span><span class="p">[</span><span class="s2">&quot;user&quot;</span><span class="p">][</span><span class="s2">&quot;followers&quot;</span><span class="p">],</span>
+        <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">post</span><span class="p">[</span><span class="s2">&quot;content&quot;</span><span class="p">],</span>
+        <span class="s2">&quot;likes&quot;</span><span class="p">:</span> <span class="n">post</span><span class="p">[</span><span class="s2">&quot;metrics&quot;</span><span class="p">][</span><span class="s2">&quot;likes&quot;</span><span class="p">],</span>
+        <span class="s2">&quot;engagement_score&quot;</span><span class="p">:</span> <span class="n">post</span><span class="p">[</span><span class="s2">&quot;metrics&quot;</span><span class="p">][</span><span class="s2">&quot;likes&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="n">post</span><span class="p">[</span><span class="s2">&quot;metrics&quot;</span><span class="p">][</span><span class="s2">&quot;retweets&quot;</span><span class="p">]</span>
+    <span class="p">}</span>
+
+<span class="c1"># This will crash if any field is missing!</span>
+<span class="n">broken_post</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="s2">&quot;t3&quot;</span><span class="p">,</span> <span class="s2">&quot;user&quot;</span><span class="p">:</span> <span class="p">{},</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;Test&quot;</span><span class="p">}</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">normalize_twitter_buggy</span><span class="p">(</span><span class="n">broken_post</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">KeyError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;ERROR: Missing key </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>The error exposes the bug. Now we can write a test that would have caught this:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">test_normalize_twitter</span><span class="p">():</span>
+    <span class="c1"># Test with minimal data</span>
+    <span class="n">minimal_post</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="s2">&quot;t1&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;user&quot;</span><span class="p">:</span> <span class="p">{},</span>
+        <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;Test&quot;</span>
+    <span class="p">}</span>
+
+    <span class="n">result</span> <span class="o">=</span> <span class="n">normalize_twitter</span><span class="p">(</span><span class="n">minimal_post</span><span class="p">)</span>
+
+    <span class="c1"># Should not crash and should have defaults</span>
+    <span class="k">assert</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;id&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;t1&quot;</span>
+    <span class="k">assert</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;followers&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span>
+    <span class="k">assert</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;likes&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span>
+    <span class="k">assert</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;engagement_score&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;✓ Test passed: handles missing fields&quot;</span><span class="p">)</span>
+
+<span class="n">test_normalize_twitter</span><span class="p">()</span>
+</code></pre></div>
+
+<p>This demonstrates <strong>The Virtuous Flaw</strong> from our teaching principles: by first showing code that breaks, then fixing it, you understand <em>why</em> the defensive <code>.get()</code> calls are necessary. It's not just defensive programming for its own sake—it's preventing real errors you've now experienced.</p>
+<h3 id="bringing-it-all-together">Bringing It All Together</h3>
+<p>Let's review what we've learned in Part III:</p>
+<p><strong>When you know the structure:</strong></p>
+<ul>
+<li>Use direct access: <code>data["key"]["subkey"]</code></li>
+<li>Add <code>.get()</code> only where fields might be missing</li>
+<li>This is the right choice for 80% of JSON work</li>
+</ul>
+<p><strong>When you're searching:</strong></p>
+<ul>
+<li>Use recursive traversal</li>
+<li>Pass callback functions for flexibility</li>
+<li>Track paths to report where you found things</li>
+</ul>
+<p><strong>When you're transforming:</strong></p>
+<ul>
+<li>Start with explicit loops and direct access</li>
+<li>Add defensive <code>.get()</code> calls with sensible defaults</li>
+<li>Consider libraries (pandas, glom) for complex or repeated transformations</li>
+</ul>
+<p><strong>The mental model:</strong></p>
+<ul>
+<li>Dictionaries = directories</li>
+<li>Keys = folder names</li>
+<li>Values = files or subdirectories</li>
+<li>Recursion = walking the tree</li>
+</ul>
+<p>Everything we did with <code>os.walk()</code> applies here, just with different syntax. The pattern is universal: identify where you are, look at what's here, decide where to go next.</p>
+<p>In the next part, we'll apply this same pattern to HTML trees with BeautifulSoup. You'll see the pattern again: nodes with children, but this time with text content, attributes, and irregular structure. The core concepts—direct access vs. recursive search, tracking paths, handling missing data—remain exactly the same.</p>
+<p>The key insight is this: <strong>once you recognize the pattern, you can navigate any tree structure.</strong> JSON today, HTML tomorrow, ASTs after that. The details change, but the fundamental approach is identical.</p>
+<hr />
+<p><strong>End of Part III</strong></p>
+        </div>
+        <div class="footer">
+            Generated on 2025-11-11 12:27:34 | Made with ❤️ by GitHub Pages Generator
+        </div>
+    </div>
+    <script>
+        // Syntax highlighting for code blocks
+        document.addEventListener('DOMContentLoaded', (event) => {
+            // Highlight code blocks
+            document.querySelectorAll('pre code').forEach((block) => {
+                hljs.highlightElement(block);
+            });
+            
+            // Add copy buttons to code blocks
+            document.querySelectorAll('pre').forEach((pre) => {
+                const button = document.createElement('button');
+                button.className = 'copy-btn';
+                button.textContent = 'Copy';
+                
+                button.addEventListener('click', () => {
+                    const code = pre.querySelector('code').textContent;
+                    navigator.clipboard.writeText(code).then(() => {
+                        button.textContent = 'Copied!';
+                        button.classList.add('copied');
+                        setTimeout(() => {
+                            button.textContent = 'Copy';
+                            button.classList.remove('copied');
+                        }, 2000);
+                    }).catch(err => {
+                        console.error('Failed to copy:', err);
+                        button.textContent = 'Error';
+                        setTimeout(() => {
+                            button.textContent = 'Copy';
+                        }, 2000);
+                    });
+                });
+                
+                pre.appendChild(button);
+            });
+        });
+    </script>
+</body>
+</html>

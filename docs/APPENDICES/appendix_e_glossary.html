@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>appendix_e_glossary</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-code: #0f172a;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+            --accent: #06b6d4;
+            --success: #10b981;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.7; 
+            color: var(--text-primary); 
+            background: var(--bg-main);
+        }
+        
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 20px; 
+        }
+        
+        .home-btn { 
+            position: fixed; 
+            top: 20px; 
+            right: 20px; 
+            background: var(--accent);
+            color: white; 
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            text-decoration: none; 
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(6, 182, 212, 0.4);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .home-btn:hover { 
+            background: #0891b2;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(6, 182, 212, 0.5);
+        }
+        
+        .breadcrumb { 
+            background: var(--bg-card);
+            padding: 12px 0; 
+            margin-bottom: 24px; 
+            font-size: 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        
+        .breadcrumb a { 
+            color: var(--accent);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        
+        .breadcrumb a:hover { 
+            color: var(--primary);
+            text-decoration: underline;
+        }
+        
+        .content { 
+            background: var(--bg-card);
+            padding: 3rem; 
+            border-radius: 16px; 
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+        }
+        
+        .file-list { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); 
+            gap: 1.5rem; 
+            margin: 2rem 0; 
+        }
+        
+        .file-item { 
+            padding: 1.5rem; 
+            border: 1px solid var(--border);
+            border-radius: 12px; 
+            background: var(--bg-main);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .file-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .file-item:hover { 
+            transform: translateY(-4px); 
+            box-shadow: 0 8px 30px rgba(99, 102, 241, 0.3);
+            border-color: var(--primary);
+        }
+        
+        .file-item:hover::before {
+            opacity: 1;
+        }
+        
+        .file-item a { 
+            color: var(--text-primary);
+            text-decoration: none; 
+            font-weight: 600; 
+            display: block;
+            font-size: 1.1rem;
+        }
+        
+        .file-item a:hover { 
+            color: var(--primary);
+        }
+        
+        .file-type { 
+            font-size: 13px; 
+            color: var(--text-secondary);
+            margin-top: 8px; 
+            font-weight: 500;
+        }
+        
+        /* Code Blocks */
+        pre { 
+            background: var(--bg-code);
+            padding: 1.5rem; 
+            border-radius: 12px; 
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            margin: 1.5rem 0;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+        
+        pre code { 
+            background: none;
+            padding: 0;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+        
+        /* Copy Button */
+        .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+            opacity: 0.7;
+            z-index: 10;
+        }
+        
+        .copy-btn:hover {
+            opacity: 1;
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+        
+        .copy-btn.copied {
+            background: var(--success);
+        }
+        
+        pre:hover .copy-btn {
+            opacity: 1;
+        }
+        
+        /* Inline Code */
+        code { 
+            background: var(--bg-code);
+            color: #8b5cf6;
+            padding: 3px 8px; 
+            border-radius: 6px; 
+            font-size: 1.1em;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            border: 1px solid var(--border);
+        }
+        
+        /* Headings */
+        h1, h2, h3, h4, h5, h6 { 
+            color: var(--text-primary);
+            margin: 2rem 0 1rem 0;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        
+        h1 { 
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 12px;
+            margin-bottom: 1.5rem;
+        }
+        
+        h2 { 
+            font-size: 2rem;
+            color: var(--primary);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 8px;
+        }
+        
+        h3 { 
+            font-size: 1.5rem;
+            color: var(--accent);
+        }
+        
+        /* Links */
+        a { 
+            color: var(--accent);
+            transition: color 0.2s;
+        }
+        
+        a:hover { 
+            color: var(--primary);
+        }
+        
+        /* Paragraphs */
+        p {
+            margin: 1rem 0;
+            color: var(--text-secondary);
+        }
+        
+        /* Lists */
+        ul, ol {
+            margin: 1rem 0;
+            padding-left: 2rem;
+            color: var(--text-secondary);
+        }
+        
+        li {
+            margin: 0.5rem 0;
+        }
+        
+        /* Tables */
+        table { 
+            border-collapse: collapse;
+            width: 100%;
+            margin: 1.5rem 0;
+            background: var(--bg-main);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        th, td { 
+            border: 1px solid var(--border);
+            padding: 12px 16px;
+            text-align: left;
+        }
+        
+        th { 
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background: var(--bg-card);
+        }
+        
+        /* Blockquotes */
+        blockquote {
+            border-left: 4px solid var(--primary);
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            background: var(--bg-main);
+            border-radius: 0 8px 8px 0;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+        
+        /* Horizontal Rule */
+        hr {
+            border: none;
+            border-top: 2px solid var(--border);
+            margin: 2rem 0;
+        }
+        
+        .footer { 
+            text-align: center; 
+            padding: 2rem; 
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border);
+            margin-top: 3rem; 
+            font-size: 14px;
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 12px;
+            height: 12px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--bg-main);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 6px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+        
+        @media (max-width: 768px) {
+            .container { padding: 10px; }
+            .file-list { grid-template-columns: 1fr; }
+            .content { padding: 1.5rem; }
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <a href="../index.html" class="home-btn">🏠</a>
+    <div class="container">
+        <div class="breadcrumb">
+            <div style="padding: 0 20px;">
+                <a href="../index.html">🏠 Home</a> <span style="color: #64748b;">/</span> <a href="index.html">APPENDICES</a>
+            </div>
+        </div>
+        <div class="content">
+            <h1 id="appendix-e-glossary">Appendix E: Glossary</h1>
+<h2 id="core-concepts">Core Concepts</h2>
+<h3 id="abstract-syntax-tree-ast">Abstract Syntax Tree (AST)</h3>
+<p>A tree representation of the syntactic structure of source code. Each node represents a construct in the code (like a function definition, variable assignment, or expression). Unlike the raw text, an AST understands the hierarchical structure and meaning of the code.</p>
+<p><strong>Example:</strong> The code <code>x = 1 + 2</code> becomes a tree with an assignment node at the root, containing a variable node (<code>x</code>) and an addition expression node (containing <code>1</code> and <code>2</code>).</p>
+<h3 id="ancestor">Ancestor</h3>
+<p>Any node above the current node in the tree hierarchy. A node's parent, grandparent, great-grandparent, etc. are all ancestors. In a file system, <code>/home</code> and <code>/home/user</code> are ancestors of <code>/home/user/documents/file.txt</code>.</p>
+<h3 id="artifact">Artifact</h3>
+<p>In Tree-sitter terminology, the parsed tree itself is the artifact. More generally, any output produced by traversal (a list of results, a transformed structure, a report) can be called an artifact.</p>
+<h3 id="base-case">Base Case</h3>
+<p>In recursive functions, the condition that stops recursion. Without a base case, recursion continues infinitely. Example: "if this is a file (not a directory), stop recursing."</p>
+<h3 id="breadth-first-search-bfs">Breadth-First Search (BFS)</h3>
+<p>A traversal strategy that explores all nodes at depth N before moving to depth N+1. Processes siblings before children. Uses a queue. Think of ripples spreading out from a stone dropped in water.</p>
+<p><strong>Example order:</strong> Root → All children of root → All grandchildren → etc.</p>
+<h3 id="child">Child</h3>
+<p>A node directly connected to and one level below another node. In a file system, files and subdirectories within a directory are its children. In an AST, the parameters of a function are children of the function definition node.</p>
+<h3 id="cursor">Cursor</h3>
+<p>In Tree-sitter, a lightweight pointer to a position in the tree. Unlike iterating through <code>.children</code> (which creates Python list objects), a cursor moves through the tree without extra memory allocation. Used for memory-efficient traversal of very large trees.</p>
+<h3 id="cycle">Cycle</h3>
+<p>A path through a structure that returns to a previously visited node. Trees by definition have no cycles, but graphs do. A symbolic link that points back to a parent directory creates a cycle in a file system.</p>
+<h3 id="defensive-programming">Defensive Programming</h3>
+<p>Writing code that anticipates and handles unexpected inputs, missing data, and error conditions. In traversal: checking if a node has children before iterating, using <code>.get()</code> instead of direct dictionary access, wrapping operations in try-except blocks.</p>
+<h3 id="depth">Depth</h3>
+<p>The distance from the root node. The root has depth 0, its children have depth 1, grandchildren have depth 2, etc. Also called "level."</p>
+<h3 id="depth-first-search-dfs">Depth-First Search (DFS)</h3>
+<p>A traversal strategy that explores as deeply as possible before backtracking. Processes children before siblings. Uses recursion or a stack. Think of exploring a maze by always taking the first unexplored path.</p>
+<p><strong>Example order:</strong> Root → First child → First grandchild → ... (until leaf) → Backtrack to explore siblings.</p>
+<h3 id="descendant">Descendant</h3>
+<p>Any node below the current node in the tree hierarchy. Children, grandchildren, great-grandchildren, etc. are all descendants. In a file system, all files and folders nested within a directory are its descendants.</p>
+<h3 id="document-object-model-dom">Document Object Model (DOM)</h3>
+<p>A tree representation of an HTML or XML document. Each HTML tag becomes a node in the tree. The DOM allows programs to navigate and manipulate web page structure.</p>
+<h3 id="early-stopping">Early Stopping</h3>
+<p>Optimization technique where traversal terminates as soon as the desired result is found, rather than visiting all nodes. Example: When searching for the first file over 1GB, stop as soon as you find one.</p>
+<h3 id="edge">Edge</h3>
+<p>In graph terminology, the connection between two nodes. In trees, the parent-child relationship is an edge. In file systems, the "contains" relationship between directory and file is an edge.</p>
+<h3 id="field-name">Field Name</h3>
+<p>In Tree-sitter, a semantic name for a child node's role. Instead of accessing children by numeric index (<code>node.children[0]</code>), you can access by field name (<code>node.child_by_field_name('name')</code>). Makes code more robust to grammar changes.</p>
+<h3 id="generator">Generator</h3>
+<p>A Python function that uses <code>yield</code> instead of <code>return</code>. Produces values lazily (one at a time) rather than building a complete list in memory. Essential for memory-efficient traversal of large structures.</p>
+<p><strong>Key difference:</strong> <code>return [results]</code> gives you everything at once; <code>yield result</code> gives you items one by one.</p>
+<h3 id="graph">Graph</h3>
+<p>A general structure of nodes connected by edges, where cycles are allowed and multiple paths may exist between nodes. Trees are a special case of graphs (connected, acyclic).</p>
+<h3 id="irregular-tree">Irregular Tree</h3>
+<p>A tree where nodes don't follow a consistent pattern. HTML is irregular: some tags have attributes, some have text children, some have element children, and the structure varies widely between documents. Contrast with a regular tree like a binary search tree where every node follows the same pattern.</p>
+<h3 id="iterable">Iterable</h3>
+<p>Any Python object that can be iterated over in a for loop. Lists, tuples, generators, and many custom objects (including Tree-sitter node children lists) are iterables.</p>
+<h3 id="leaf-node">Leaf Node</h3>
+<p>A node with no children. In a file system, files are leaves (they contain data but don't contain other files). In an AST, identifier tokens and literals are often leaves.</p>
+<h3 id="named-node">Named Node</h3>
+<p>In Tree-sitter, a node representing a semantic element of the language (function, variable, class). Contrast with unnamed nodes which represent syntax like punctuation (<code>(</code>, <code>:</code>, <code>}</code>). Usually you only care about named nodes when analyzing code.</p>
+<h3 id="nested-structure">Nested Structure</h3>
+<p>Any data structure that contains instances of itself. Dictionaries containing dictionaries, lists containing lists, directories containing directories, HTML tags containing HTML tags.</p>
+<h3 id="node">Node</h3>
+<p>A single element in a tree. Contains data and references to children (and sometimes parent). In different domains: a file/directory in file systems, a dictionary/value in JSON, an HTML tag in DOM, a code construct in AST.</p>
+<h3 id="parent">Parent</h3>
+<p>The node directly above another node in the tree hierarchy. Every node except the root has exactly one parent. In a file system, <code>/home/user</code> is the parent of <code>/home/user/documents</code>.</p>
+<h3 id="path">Path</h3>
+<p>A sequence of nodes from one node to another, typically from root to a target node. Can be represented as a list of keys or indices. Example JSON path: <code>['users', 0, 'profile', 'email']</code> represents navigating through <code>data['users'][0]['profile']['email']</code>.</p>
+<h3 id="recursive-function">Recursive Function</h3>
+<p>A function that calls itself. Essential for tree traversal because trees are recursive structures (a tree contains trees). Must have a base case to prevent infinite recursion.</p>
+<p><strong>Pattern:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">process</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+    <span class="c1"># Base case</span>
+    <span class="k">if</span> <span class="n">is_leaf</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">result</span>
+    <span class="c1"># Recursive case</span>
+    <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+        <span class="n">process</span><span class="p">(</span><span class="n">child</span><span class="p">)</span>  <span class="c1"># Call itself</span>
+</code></pre></div>
+
+<h3 id="root-node">Root Node</h3>
+<p>The topmost node in a tree, with no parent. In a file system, <code>/</code> or <code>C:\</code>. In JSON, the outermost dictionary or array. In an AST, the module or program node. All traversals begin at the root.</p>
+<h3 id="schema">Schema</h3>
+<p>The expected structure of data. In JSON, the schema defines what keys exist, what types their values are, and what nesting structure exists. When you know the schema, you can use direct access (<code>data['known']['path']</code>). When you don't, you need search traversal.</p>
+<h3 id="sibling">Sibling</h3>
+<p>Nodes that share the same parent. In a file system, all files and folders in the same directory are siblings. In an AST, all statements in a function body are siblings.</p>
+<h3 id="stack">Stack</h3>
+<p>A Last-In-First-Out (LIFO) data structure. Used for iterative depth-first traversal (add children to stack, pop to process). Python's function call stack also uses this structure, which is why recursive functions work for DFS.</p>
+<h3 id="state-tracking">State Tracking</h3>
+<p>Maintaining information about where you are during traversal. Examples: the current depth, the path taken to reach current node, which parent scope you're in, what section of a document you're processing. Essential for context-aware traversal.</p>
+<h3 id="terminal-node">Terminal Node</h3>
+<p>Another term for leaf node. A node that terminates a branch of the tree.</p>
+<h3 id="text-node">Text Node</h3>
+<p>In HTML DOM, a node containing text content rather than an HTML element. Between <code>&lt;p&gt;</code> and <code>&lt;/p&gt;</code>, the text "Hello" is a text node. Text nodes don't have a <code>.name</code> attribute, which can cause errors if not checked.</p>
+<h3 id="traversal">Traversal</h3>
+<p>The process of systematically visiting nodes in a tree or graph. The core pattern involves: knowing where you are, examining what's there, deciding where to go next, and knowing when to stop.</p>
+<h3 id="tree">Tree</h3>
+<p>A hierarchical data structure consisting of nodes connected by edges, where:</p>
+<ul>
+<li>There is exactly one root node</li>
+<li>Every node except the root has exactly one parent</li>
+<li>No cycles exist</li>
+<li>Every node is reachable from the root</li>
+</ul>
+<p><strong>Examples:</strong> File systems, JSON objects, HTML DOM, ASTs, organizational charts, family trees.</p>
+<h3 id="tree-sitter">Tree-sitter</h3>
+<p>A parser generator tool and incremental parsing library. Creates ASTs from source code in many languages. Known for speed and accuracy. Used in code editors, analysis tools, and syntax highlighting.</p>
+<h3 id="type-annotation">Type Annotation</h3>
+<p>In Python, hints about what types variables and functions should have. Example: <code>def find(node: Node) -&gt; List[Node]:</code>. In Tree-sitter, the <code>.type</code> property returns the type of a node as a string (like <code>'function_definition'</code> or <code>'identifier'</code>).</p>
+<h3 id="visitor-pattern">Visitor Pattern</h3>
+<p>A design pattern for separating traversal logic from processing logic. You traverse the structure once, but "visit" nodes with different handler functions depending on node type. Example: One handler for function definitions, another for class definitions.</p>
+<h3 id="walk">Walk</h3>
+<p>Common terminology for traversal. "Walking the tree" means visiting all nodes. In Python, <code>os.walk()</code> walks the file system tree.</p>
+<h3 id="whitespace">Whitespace</h3>
+<p>In code parsing, spaces, tabs, and newlines. ASTs often ignore whitespace (it doesn't affect meaning), but Tree-sitter preserves it (position information is byte-accurate). Text nodes in HTML often contain only whitespace.</p>
+<hr />
+<h2 id="domain-specific-terms">Domain-Specific Terms</h2>
+<h3 id="css-selector">CSS Selector</h3>
+<p>A pattern for selecting HTML elements. Examples: <code>div.main</code> (divs with class "main"), <code>#content</code> (element with id "content"), <code>p &gt; a</code> (links directly inside paragraphs). BeautifulSoup's <code>.select()</code> method uses CSS selectors.</p>
+<h3 id="docstring">Docstring</h3>
+<p>Python documentation string. First statement in a function/class if it's a string literal. Used to document what code does. Tools can extract docstrings to generate documentation automatically.</p>
+<h3 id="field-tree-sitter">Field (Tree-sitter)</h3>
+<p>A named role for a child in a specific node type. Function definitions have fields for <code>name</code>, <code>parameters</code>, <code>body</code>, <code>return_type</code>. Provides semantic access to tree structure.</p>
+<h3 id="glob-pattern">Glob Pattern</h3>
+<p>A pattern for matching file paths using wildcards. Examples: <code>*.txt</code> (all text files), <code>**/*.py</code> (all Python files recursively). The <code>*</code> matches anything, <code>**</code> matches any number of directory levels.</p>
+<h3 id="jsonpath">JSONPath</h3>
+<p>A query language for JSON, similar to XPath for XML. Example: <code>$.store.book[*].author</code> finds all book authors. The <code>jsonpath-ng</code> library implements this for Python.</p>
+<h3 id="parser">Parser</h3>
+<p>A program that reads text (code, HTML, etc.) and builds a structured representation (usually a tree). Tree-sitter is a parser for code. BeautifulSoup includes parsers for HTML.</p>
+<h3 id="query-tree-sitter">Query (Tree-sitter)</h3>
+<p>An S-expression pattern for matching nodes in an AST. More powerful than simple type checking. Example: <code>(function_definition name: (identifier) @func_name)</code> captures all function names.</p>
+<h3 id="s-expression">S-expression</h3>
+<p>A notation for nested list structures using parentheses. Tree-sitter queries use S-expressions. Example: <code>(call function: (identifier) @func_name)</code> matches function calls and captures the function name.</p>
+<h3 id="semantic">Semantic</h3>
+<p>Related to meaning rather than syntax. Semantic nodes in Tree-sitter represent meaningful language constructs. Semantic access means accessing nodes by their role (what they mean) rather than position.</p>
+<h3 id="symlink-symbolic-link">Symlink (Symbolic Link)</h3>
+<p>A file that points to another file or directory. Following symlinks during traversal can create cycles. <code>os.walk(path, followlinks=True)</code> will follow symlinks.</p>
+<h3 id="tag-html">Tag (HTML)</h3>
+<p>An HTML element like <code>&lt;div&gt;</code>, <code>&lt;p&gt;</code>, <code>&lt;a&gt;</code>. The tag name is the string like "div" or "p". In BeautifulSoup, <code>element.name</code> returns the tag name.</p>
+<h3 id="token">Token</h3>
+<p>In parsing, the smallest meaningful unit. Keywords, operators, identifiers, and literals are tokens. In Tree-sitter, unnamed nodes often represent syntax tokens like punctuation.</p>
+<hr />
+<h2 id="common-acronyms">Common Acronyms</h2>
+<p><strong>AST</strong> - Abstract Syntax Tree<br />
+<strong>BFS</strong> - Breadth-First Search<br />
+<strong>CSS</strong> - Cascading Style Sheets (but CSS Selector is the relevant meaning here)<br />
+<strong>DFS</strong> - Depth-First Search<br />
+<strong>DOM</strong> - Document Object Model<br />
+<strong>HTML</strong> - HyperText Markup Language<br />
+<strong>JSON</strong> - JavaScript Object Notation<br />
+<strong>LIFO</strong> - Last In, First Out (stack behavior)<br />
+<strong>XML</strong> - eXtensible Markup Language</p>
+<hr />
+<h2 id="related-concepts-not-in-this-guide">Related Concepts Not in This Guide</h2>
+<p>These terms are related to traversal but not covered in depth:</p>
+<p><strong>Backtracking</strong> - Returning to a previous state when current path doesn't work<br />
+<strong>Graph Algorithms</strong> - Dijkstra's, A*, topological sort, etc.<br />
+<strong>Inorder/Preorder/Postorder</strong> - Binary tree traversal orderings<br />
+<strong>Memoization</strong> - Caching results to avoid recomputation<br />
+<strong>Tree Balancing</strong> - Keeping tree height minimal (AVL, Red-Black trees)<br />
+<strong>Trie</strong> - Tree structure for prefix-based search</p>
+<p>These are natural next topics after mastering basic tree traversal.</p>
+        </div>
+        <div class="footer">
+            Generated on 2025-11-11 12:27:35 | Made with ❤️ by GitHub Pages Generator
+        </div>
+    </div>
+    <script>
+        // Syntax highlighting for code blocks
+        document.addEventListener('DOMContentLoaded', (event) => {
+            // Highlight code blocks
+            document.querySelectorAll('pre code').forEach((block) => {
+                hljs.highlightElement(block);
+            });
+            
+            // Add copy buttons to code blocks
+            document.querySelectorAll('pre').forEach((pre) => {
+                const button = document.createElement('button');
+                button.className = 'copy-btn';
+                button.textContent = 'Copy';
+                
+                button.addEventListener('click', () => {
+                    const code = pre.querySelector('code').textContent;
+                    navigator.clipboard.writeText(code).then(() => {
+                        button.textContent = 'Copied!';
+                        button.classList.add('copied');
+                        setTimeout(() => {
+                            button.textContent = 'Copy';
+                            button.classList.remove('copied');
+                        }, 2000);
+                    }).catch(err => {
+                        console.error('Failed to copy:', err);
+                        button.textContent = 'Error';
+                        setTimeout(() => {
+                            button.textContent = 'Copy';
+                        }, 2000);
+                    });
+                });
+                
+                pre.appendChild(button);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>nested_traversal_part6</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-code: #0f172a;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+            --accent: #06b6d4;
+            --success: #10b981;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.7; 
+            color: var(--text-primary); 
+            background: var(--bg-main);
+        }
+        
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 20px; 
+        }
+        
+        .home-btn { 
+            position: fixed; 
+            top: 20px; 
+            right: 20px; 
+            background: var(--accent);
+            color: white; 
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            text-decoration: none; 
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(6, 182, 212, 0.4);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .home-btn:hover { 
+            background: #0891b2;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(6, 182, 212, 0.5);
+        }
+        
+        .breadcrumb { 
+            background: var(--bg-card);
+            padding: 12px 0; 
+            margin-bottom: 24px; 
+            font-size: 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        
+        .breadcrumb a { 
+            color: var(--accent);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        
+        .breadcrumb a:hover { 
+            color: var(--primary);
+            text-decoration: underline;
+        }
+        
+        .content { 
+            background: var(--bg-card);
+            padding: 3rem; 
+            border-radius: 16px; 
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+        }
+        
+        .file-list { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); 
+            gap: 1.5rem; 
+            margin: 2rem 0; 
+        }
+        
+        .file-item { 
+            padding: 1.5rem; 
+            border: 1px solid var(--border);
+            border-radius: 12px; 
+            background: var(--bg-main);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .file-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .file-item:hover { 
+            transform: translateY(-4px); 
+            box-shadow: 0 8px 30px rgba(99, 102, 241, 0.3);
+            border-color: var(--primary);
+        }
+        
+        .file-item:hover::before {
+            opacity: 1;
+        }
+        
+        .file-item a { 
+            color: var(--text-primary);
+            text-decoration: none; 
+            font-weight: 600; 
+            display: block;
+            font-size: 1.1rem;
+        }
+        
+        .file-item a:hover { 
+            color: var(--primary);
+        }
+        
+        .file-type { 
+            font-size: 13px; 
+            color: var(--text-secondary);
+            margin-top: 8px; 
+            font-weight: 500;
+        }
+        
+        /* Code Blocks */
+        pre { 
+            background: var(--bg-code);
+            padding: 1.5rem; 
+            border-radius: 12px; 
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            margin: 1.5rem 0;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+        
+        pre code { 
+            background: none;
+            padding: 0;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+        
+        /* Copy Button */
+        .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+            opacity: 0.7;
+            z-index: 10;
+        }
+        
+        .copy-btn:hover {
+            opacity: 1;
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+        
+        .copy-btn.copied {
+            background: var(--success);
+        }
+        
+        pre:hover .copy-btn {
+            opacity: 1;
+        }
+        
+        /* Inline Code */
+        code { 
+            background: var(--bg-code);
+            color: #8b5cf6;
+            padding: 3px 8px; 
+            border-radius: 6px; 
+            font-size: 1.1em;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            border: 1px solid var(--border);
+        }
+        
+        /* Headings */
+        h1, h2, h3, h4, h5, h6 { 
+            color: var(--text-primary);
+            margin: 2rem 0 1rem 0;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        
+        h1 { 
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 12px;
+            margin-bottom: 1.5rem;
+        }
+        
+        h2 { 
+            font-size: 2rem;
+            color: var(--primary);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 8px;
+        }
+        
+        h3 { 
+            font-size: 1.5rem;
+            color: var(--accent);
+        }
+        
+        /* Links */
+        a { 
+            color: var(--accent);
+            transition: color 0.2s;
+        }
+        
+        a:hover { 
+            color: var(--primary);
+        }
+        
+        /* Paragraphs */
+        p {
+            margin: 1rem 0;
+            color: var(--text-secondary);
+        }
+        
+        /* Lists */
+        ul, ol {
+            margin: 1rem 0;
+            padding-left: 2rem;
+            color: var(--text-secondary);
+        }
+        
+        li {
+            margin: 0.5rem 0;
+        }
+        
+        /* Tables */
+        table { 
+            border-collapse: collapse;
+            width: 100%;
+            margin: 1.5rem 0;
+            background: var(--bg-main);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        th, td { 
+            border: 1px solid var(--border);
+            padding: 12px 16px;
+            text-align: left;
+        }
+        
+        th { 
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background: var(--bg-card);
+        }
+        
+        /* Blockquotes */
+        blockquote {
+            border-left: 4px solid var(--primary);
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            background: var(--bg-main);
+            border-radius: 0 8px 8px 0;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+        
+        /* Horizontal Rule */
+        hr {
+            border: none;
+            border-top: 2px solid var(--border);
+            margin: 2rem 0;
+        }
+        
+        .footer { 
+            text-align: center; 
+            padding: 2rem; 
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border);
+            margin-top: 3rem; 
+            font-size: 14px;
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 12px;
+            height: 12px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--bg-main);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 6px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+        
+        @media (max-width: 768px) {
+            .container { padding: 10px; }
+            .file-list { grid-template-columns: 1fr; }
+            .content { padding: 1.5rem; }
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <a href="./index.html" class="home-btn">🏠</a>
+    <div class="container">
+        <div class="breadcrumb">
+            <div style="padding: 0 20px;">
+                <a href="./index.html">🏠 Home</a>
+            </div>
+        </div>
+        <div class="content">
+            <h1 id="part-vi-advanced-patterns-and-best-practices">Part VI: Advanced Patterns and Best Practices</h1>
+<hr />
+<h2 id="chapter-15-problem-type-recognition">Chapter 15: Problem Type Recognition</h2>
+<p>You've now worked with file systems, JSON, HTML, and ASTs. You've seen <code>os.walk()</code>, BeautifulSoup, and tree-sitter. But here's the deeper lesson: <strong>these aren't four separate skills. They're one skill wearing different hats.</strong></p>
+<p>The true mastery isn't memorizing each library's API. It's recognizing what kind of problem you're solving, then choosing the right tool for that problem type.</p>
+<h3 id="the-four-problem-types-revisited">The Four Problem Types Revisited</h3>
+<p>Let's start simple. Every nested data problem falls into one of four categories:</p>
+<p><strong>1. Path Navigation</strong><br />
+You know exactly where you're going. You have a map.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># You know the structure</span>
+<span class="n">user_email</span> <span class="o">=</span> <span class="n">api_response</span><span class="p">[</span><span class="s1">&#39;data&#39;</span><span class="p">][</span><span class="s1">&#39;user&#39;</span><span class="p">][</span><span class="s1">&#39;contact&#39;</span><span class="p">][</span><span class="s1">&#39;email&#39;</span><span class="p">]</span>
+
+<span class="c1"># You know the node type you want</span>
+<span class="n">function_body</span> <span class="o">=</span> <span class="n">func_node</span><span class="o">.</span><span class="n">child_by_field_name</span><span class="p">(</span><span class="s1">&#39;body&#39;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>This is the easiest problem. Use direct access. Don't overcomplicate it.</p>
+<p><strong>2. Search/Collection</strong><br />
+You're looking for something, but you don't know where it is. You need to explore.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Find all functions named &#39;helper&#39; anywhere in the code</span>
+<span class="c1"># Find all JSON keys named &#39;price&#39; at any nesting level</span>
+<span class="c1"># Find all &lt;a&gt; tags with class &#39;external&#39;</span>
+</code></pre></div>
+
+<p>This needs traversal—either recursive or using a library method that does it for you.</p>
+<p><strong>3. Structure Exploration</strong><br />
+You don't even know what you're looking for yet. You're mapping the territory.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># What fields does this API response have?</span>
+<span class="c1"># What node types appear in this AST?</span>
+<span class="c1"># What&#39;s the hierarchy of this HTML?</span>
+</code></pre></div>
+
+<p>You need to print, inspect, and understand before you can write real code.</p>
+<p><strong>4. Contextual Navigation</strong><br />
+The hard one. What you do depends on where you are or where you've been.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Extract table data, but only from the &quot;Results&quot; section</span>
+<span class="c1"># Count function calls, but track which function they&#39;re inside</span>
+<span class="c1"># Process JSON differently based on parent keys</span>
+</code></pre></div>
+
+<p>This requires tracking state as you traverse.</p>
+<h3 id="a-real-example-lets-classify-together">A Real Example: Let's Classify Together</h3>
+<p>Imagine you're given this task:</p>
+<blockquote>
+<p>"Parse Python files and find all function calls to <code>print()</code>, but only report them if they're inside a function whose name starts with <code>test_</code>."</p>
+</blockquote>
+<p>Before you write any code, let's think through this:</p>
+<p><strong>What's the problem type?</strong></p>
+<ul>
+<li>Not Path Navigation—we don't know where the test functions are</li>
+<li>Not Structure Exploration—we know what we're looking for</li>
+<li>It's Search/Collection (find all print calls) plus Context Tracking (which function am I in?)</li>
+</ul>
+<p>This is Type 4: Contextual Navigation.</p>
+<p><strong>What does this tell us?</strong></p>
+<ul>
+<li>We'll need to traverse the AST recursively</li>
+<li>We need to track state: "current function name"</li>
+<li>We'll need to check node types: <code>function_definition</code> and <code>call</code></li>
+</ul>
+<p>Now let's write it. First, let's explore what we're working with:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">tree_sitter_python</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tspython</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tree_sitter</span><span class="w"> </span><span class="kn">import</span> <span class="n">Language</span><span class="p">,</span> <span class="n">Parser</span>
+
+<span class="c1"># Setup (you&#39;d do this once)</span>
+<span class="n">PY_LANGUAGE</span> <span class="o">=</span> <span class="n">Language</span><span class="p">(</span><span class="n">tspython</span><span class="o">.</span><span class="n">language</span><span class="p">())</span>
+<span class="n">parser</span> <span class="o">=</span> <span class="n">Parser</span><span class="p">(</span><span class="n">PY_LANGUAGE</span><span class="p">)</span>
+
+<span class="n">code</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">def test_basic():</span>
+<span class="s2">    print(&quot;Starting test&quot;)</span>
+<span class="s2">    result = calculate()</span>
+<span class="s2">    print(f&quot;Result: </span><span class="si">{result}</span><span class="s2">&quot;)</span>
+
+<span class="s2">def calculate():</span>
+<span class="s2">    print(&quot;This shouldn&#39;t be reported&quot;)</span>
+<span class="s2">    return 42</span>
+<span class="s2">&quot;&quot;&quot;</span>
+
+<span class="n">tree</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
+<span class="n">root</span> <span class="o">=</span> <span class="n">tree</span><span class="o">.</span><span class="n">root_node</span>
+
+<span class="c1"># Let&#39;s explore the structure first</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">print_tree</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;  &quot;</span> <span class="o">*</span> <span class="n">depth</span> <span class="o">+</span> <span class="n">node</span><span class="o">.</span><span class="n">type</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+        <span class="n">print_tree</span><span class="p">(</span><span class="n">child</span><span class="p">,</span> <span class="n">depth</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+
+<span class="n">print_tree</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Run this. Look at the output. You'll see <code>function_definition</code> nodes, <code>call</code> nodes, and the structure becomes clear.</p>
+<p>Now we can build our solution:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">find_test_prints</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">current_function</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Find print() calls inside test_ functions.&quot;&quot;&quot;</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="c1"># Are we entering a new function?</span>
+    <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;function_definition&#39;</span><span class="p">:</span>
+        <span class="n">name_node</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">child_by_field_name</span><span class="p">(</span><span class="s1">&#39;name&#39;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">name_node</span><span class="p">:</span>
+            <span class="n">func_name</span> <span class="o">=</span> <span class="n">source</span><span class="p">[</span><span class="n">name_node</span><span class="o">.</span><span class="n">start_byte</span><span class="p">:</span><span class="n">name_node</span><span class="o">.</span><span class="n">end_byte</span><span class="p">]</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf8&#39;</span><span class="p">)</span>
+            <span class="c1"># Update context only if it&#39;s a test function</span>
+            <span class="k">if</span> <span class="n">func_name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">&#39;test_&#39;</span><span class="p">):</span>
+                <span class="n">current_function</span> <span class="o">=</span> <span class="n">func_name</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">current_function</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># Don&#39;t track non-test functions</span>
+
+    <span class="c1"># Are we at a print call?</span>
+    <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;call&#39;</span> <span class="ow">and</span> <span class="n">current_function</span><span class="p">:</span>
+        <span class="n">func_node</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">child_by_field_name</span><span class="p">(</span><span class="s1">&#39;function&#39;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">func_node</span><span class="p">:</span>
+            <span class="n">func_text</span> <span class="o">=</span> <span class="n">source</span><span class="p">[</span><span class="n">func_node</span><span class="o">.</span><span class="n">start_byte</span><span class="p">:</span><span class="n">func_node</span><span class="o">.</span><span class="n">end_byte</span><span class="p">]</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf8&#39;</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">func_text</span> <span class="o">==</span> <span class="s1">&#39;print&#39;</span><span class="p">:</span>
+                <span class="n">line_num</span> <span class="o">=</span> <span class="n">source</span><span class="p">[:</span><span class="n">node</span><span class="o">.</span><span class="n">start_byte</span><span class="p">]</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf8&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s1">&#39;</span><span class="se">\n</span><span class="s1">&#39;</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+                <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+                    <span class="s1">&#39;function&#39;</span><span class="p">:</span> <span class="n">current_function</span><span class="p">,</span>
+                    <span class="s1">&#39;line&#39;</span><span class="p">:</span> <span class="n">line_num</span><span class="p">,</span>
+                    <span class="s1">&#39;call&#39;</span><span class="p">:</span> <span class="n">source</span><span class="p">[</span><span class="n">node</span><span class="o">.</span><span class="n">start_byte</span><span class="p">:</span><span class="n">node</span><span class="o">.</span><span class="n">end_byte</span><span class="p">]</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf8&#39;</span><span class="p">)</span>
+                <span class="p">})</span>
+
+    <span class="c1"># Continue traversing</span>
+    <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+        <span class="n">results</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">find_test_prints</span><span class="p">(</span><span class="n">child</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">current_function</span><span class="p">))</span>
+
+    <span class="k">return</span> <span class="n">results</span>
+
+<span class="c1"># Use it</span>
+<span class="n">prints</span> <span class="o">=</span> <span class="n">find_test_prints</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">code</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">prints</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">p</span><span class="p">[</span><span class="s1">&#39;function&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> (line </span><span class="si">{</span><span class="n">p</span><span class="p">[</span><span class="s1">&#39;line&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">): </span><span class="si">{</span><span class="n">p</span><span class="p">[</span><span class="s1">&#39;call&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>What did we just do?</strong></p>
+<ol>
+<li>Recognized the problem type (contextual navigation)</li>
+<li>Explored the structure first</li>
+<li>Built a simple version that tracks one piece of context</li>
+<li>Used recursive traversal with state passing</li>
+</ol>
+<p>This is the pattern. Problem recognition → exploration → implementation.</p>
+<h3 id="the-recognition-matrix">The Recognition Matrix</h3>
+<p>Here's how to quickly classify problems:</p>
+<table>
+<thead>
+<tr>
+<th>If you need to...</th>
+<th>Problem Type</th>
+<th>Approach</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Get a known field/path</td>
+<td>Path Navigation</td>
+<td>Direct access</td>
+</tr>
+<tr>
+<td>Find all X anywhere</td>
+<td>Search/Collection</td>
+<td>Recursive traverse or library method</td>
+</tr>
+<tr>
+<td>Understand structure</td>
+<td>Structure Exploration</td>
+<td>Print/inspect</td>
+</tr>
+<tr>
+<td>Track "where am I?"</td>
+<td>Contextual Navigation</td>
+<td>Recursive + state parameter</td>
+</tr>
+</tbody>
+</table>
+<h3 id="exercise-classification-practice">Exercise: Classification Practice</h3>
+<p>For each scenario, identify the problem type and the approach you'd use:</p>
+<ol>
+<li>"Extract all email addresses from a JSON API response"</li>
+<li>"Get the username from: <code>config['server']['auth']['username']</code>"</li>
+<li>"Find function definitions that contain more than 3 print statements"</li>
+<li>"List all possible keys that appear in this deeply nested JSON"</li>
+<li>"Extract all links from <code>&lt;a&gt;</code> tags, but only those in the main article, not the sidebar"</li>
+</ol>
+<p><strong>Answers:</strong></p>
+<ol>
+<li>Type 2 (Search) if structure unknown; Type 1 (Path) if you know emails are always at <code>data[i]['email']</code></li>
+<li>Type 1 (Path Navigation) - direct access</li>
+<li>Type 4 (Contextual) - need to track "inside which function?" and count</li>
+<li>Type 3 (Structure Exploration) - you're mapping the territory</li>
+<li>Type 4 (Contextual) - need to know which section you're in</li>
+</ol>
+<hr />
+<h2 id="chapter-16-performance-and-optimization">Chapter 16: Performance and Optimization</h2>
+<p>Let's talk about a mistake many developers make: they optimize too early.</p>
+<p>Here's the truth: <strong>most traversal code doesn't need to be optimized.</strong> You're usually processing a file, an API response, or a single HTML page. These are small. Your first version will probably be fast enough.</p>
+<p>But when it's not fast enough, you need to know what to do.</p>
+<h3 id="start-by-measuring">Start By Measuring</h3>
+<p>Never optimize without measuring. Here's a simple pattern:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">time_it</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">):</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">func</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">)</span>
+    <span class="n">elapsed</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">func</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> took </span><span class="si">{</span><span class="n">elapsed</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> seconds&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">result</span>
+</code></pre></div>
+
+<p>Or use Python's <code>cProfile</code>:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">cProfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pstats</span>
+
+<span class="n">profiler</span> <span class="o">=</span> <span class="n">cProfile</span><span class="o">.</span><span class="n">Profile</span><span class="p">()</span>
+<span class="n">profiler</span><span class="o">.</span><span class="n">enable</span><span class="p">()</span>
+
+<span class="c1"># Your traversal code here</span>
+<span class="n">traverse_large_structure</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+
+<span class="n">profiler</span><span class="o">.</span><span class="n">disable</span><span class="p">()</span>
+<span class="n">stats</span> <span class="o">=</span> <span class="n">pstats</span><span class="o">.</span><span class="n">Stats</span><span class="p">(</span><span class="n">profiler</span><span class="p">)</span>
+<span class="n">stats</span><span class="o">.</span><span class="n">sort_stats</span><span class="p">(</span><span class="s1">&#39;cumulative&#39;</span><span class="p">)</span>
+<span class="n">stats</span><span class="o">.</span><span class="n">print_stats</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>  <span class="c1"># Top 10 slowest functions</span>
+</code></pre></div>
+
+<p><strong>Run this first.</strong> Find out where the time actually goes. You might be surprised.</p>
+<h3 id="memory-the-generator-pattern">Memory: The Generator Pattern</h3>
+<p>Let's say you're finding all Python files in a large directory. Here's the obvious way:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">find_python_files_slow</span><span class="p">(</span><span class="n">root_dir</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Returns a list of all .py files&quot;&quot;&quot;</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">dirpath</span><span class="p">,</span> <span class="n">dirnames</span><span class="p">,</span> <span class="n">filenames</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">walk</span><span class="p">(</span><span class="n">root_dir</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">filename</span> <span class="ow">in</span> <span class="n">filenames</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">filename</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">&#39;.py&#39;</span><span class="p">):</span>
+                <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">dirpath</span><span class="p">,</span> <span class="n">filename</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">results</span>
+
+<span class="c1"># This loads ALL files into memory at once</span>
+<span class="n">files</span> <span class="o">=</span> <span class="n">find_python_files_slow</span><span class="p">(</span><span class="s1">&#39;/large/codebase&#39;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">files</span><span class="p">:</span>
+    <span class="n">process</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+</code></pre></div>
+
+<p>If there are 10,000 files, you're storing 10,000 paths in memory at once.</p>
+<p>Now watch this:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">find_python_files_fast</span><span class="p">(</span><span class="n">root_dir</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Yields .py files one at a time&quot;&quot;&quot;</span>
+    <span class="k">for</span> <span class="n">dirpath</span><span class="p">,</span> <span class="n">dirnames</span><span class="p">,</span> <span class="n">filenames</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">walk</span><span class="p">(</span><span class="n">root_dir</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">filename</span> <span class="ow">in</span> <span class="n">filenames</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">filename</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">&#39;.py&#39;</span><span class="p">):</span>
+                <span class="k">yield</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">dirpath</span><span class="p">,</span> <span class="n">filename</span><span class="p">)</span>
+
+<span class="c1"># This processes one file at a time</span>
+<span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">find_python_files_fast</span><span class="p">(</span><span class="s1">&#39;/large/codebase&#39;</span><span class="p">):</span>
+    <span class="n">process</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+</code></pre></div>
+
+<p>The only change: <code>yield</code> instead of <code>append</code> + <code>return</code>. But the memory difference is huge.</p>
+<p><strong>When to use generators:</strong></p>
+<ul>
+<li>Processing large file systems</li>
+<li>Working with huge JSON/XML files</li>
+<li>Any time you're collecting thousands of items</li>
+<li>When you might not need all results (early stopping)</li>
+</ul>
+<p><strong>When lists are fine:</strong></p>
+<ul>
+<li>Small datasets (hundreds of items, not thousands)</li>
+<li>When you need the full list multiple times</li>
+<li>When you need to count items first (<code>len(results)</code>)</li>
+</ul>
+<h3 id="early-stopping-dont-do-more-work-than-needed">Early Stopping: Don't Do More Work Than Needed</h3>
+<p>Imagine finding the first function in a file:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Slow: traverses the entire tree</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_first_function_slow</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;function_definition&#39;</span><span class="p">:</span>
+        <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+        <span class="n">results</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">find_first_function_slow</span><span class="p">(</span><span class="n">child</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">results</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">results</span> <span class="k">else</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>This visits every node, even after finding what you want.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Fast: stops when found</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_first_function_fast</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;function_definition&#39;</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">node</span>
+
+    <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">find_first_function_fast</span><span class="p">(</span><span class="n">child</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">result</span><span class="p">:</span>  <span class="c1"># Found it! Stop searching</span>
+            <span class="k">return</span> <span class="n">result</span>
+
+    <span class="k">return</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p>The fast version stops as soon as it finds a match. If the first function is at line 10, it doesn't traverse lines 11-1000.</p>
+<h3 id="depth-limiting-when-you-dont-need-to-go-deep">Depth Limiting: When You Don't Need to Go Deep</h3>
+<p>Sometimes you only care about top-level structure:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">find_top_level_functions</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">max_depth</span><span class="o">=</span><span class="mi">2</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Only search the first few levels&quot;&quot;&quot;</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">search</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">depth</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">depth</span> <span class="o">&gt;</span> <span class="n">max_depth</span><span class="p">:</span>
+            <span class="k">return</span>
+
+        <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;function_definition&#39;</span><span class="p">:</span>
+            <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+            <span class="n">search</span><span class="p">(</span><span class="n">child</span><span class="p">,</span> <span class="n">depth</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+
+    <span class="n">search</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">results</span>
+</code></pre></div>
+
+<p>This is especially useful for deeply nested JSON or HTML where you know your target is near the top.</p>
+<h3 id="caching-when-you-traverse-repeatedly">Caching: When You Traverse Repeatedly</h3>
+<p>Let's say you're analyzing a codebase and need to find functions by name multiple times:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Without caching: re-traverses every time</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_function</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+    <span class="c1"># ... traverse tree looking for function with &#39;name&#39; ...</span>
+    <span class="k">pass</span>
+
+<span class="c1"># Called multiple times - slow!</span>
+<span class="n">find_function</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="s1">&#39;initialize&#39;</span><span class="p">)</span>
+<span class="n">find_function</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="s1">&#39;process&#39;</span><span class="p">)</span>
+<span class="n">find_function</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="s1">&#39;cleanup&#39;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Better approach: traverse once, cache results:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">build_function_map</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">source</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Traverse once, build a lookup dict&quot;&quot;&quot;</span>
+    <span class="n">functions</span> <span class="o">=</span> <span class="p">{}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">traverse</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;function_definition&#39;</span><span class="p">:</span>
+            <span class="n">name_node</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">child_by_field_name</span><span class="p">(</span><span class="s1">&#39;name&#39;</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">name_node</span><span class="p">:</span>
+                <span class="n">name</span> <span class="o">=</span> <span class="n">source</span><span class="p">[</span><span class="n">name_node</span><span class="o">.</span><span class="n">start_byte</span><span class="p">:</span><span class="n">name_node</span><span class="o">.</span><span class="n">end_byte</span><span class="p">]</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf8&#39;</span><span class="p">)</span>
+                <span class="n">functions</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">node</span>
+
+        <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+            <span class="n">traverse</span><span class="p">(</span><span class="n">child</span><span class="p">)</span>
+
+    <span class="n">traverse</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">functions</span>
+
+<span class="c1"># Build once</span>
+<span class="n">func_map</span> <span class="o">=</span> <span class="n">build_function_map</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">source</span><span class="p">)</span>
+
+<span class="c1"># Look up many times - fast!</span>
+<span class="n">init_func</span> <span class="o">=</span> <span class="n">func_map</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;initialize&#39;</span><span class="p">)</span>
+<span class="n">process_func</span> <span class="o">=</span> <span class="n">func_map</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;process&#39;</span><span class="p">)</span>
+<span class="n">cleanup_func</span> <span class="o">=</span> <span class="n">func_map</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;cleanup&#39;</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="the-treecursor-memory-optimization">The TreeCursor Memory Optimization</h3>
+<p>For very large ASTs, tree-sitter's TreeCursor can reduce memory:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">count_nodes_with_list</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Creates a list of children - uses more memory&quot;&quot;&quot;</span>
+    <span class="n">count</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>  <span class="c1"># Creates list of all children</span>
+        <span class="n">count</span> <span class="o">+=</span> <span class="n">count_nodes_with_list</span><span class="p">(</span><span class="n">child</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">count</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">count_nodes_with_cursor</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Uses cursor - less memory&quot;&quot;&quot;</span>
+    <span class="n">cursor</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">walk</span><span class="p">()</span>
+    <span class="n">count</span> <span class="o">=</span> <span class="mi">1</span>
+
+    <span class="k">if</span> <span class="n">cursor</span><span class="o">.</span><span class="n">goto_first_child</span><span class="p">():</span>
+        <span class="n">count</span> <span class="o">+=</span> <span class="n">count_nodes_with_cursor</span><span class="p">(</span><span class="n">cursor</span><span class="o">.</span><span class="n">node</span><span class="p">)</span>
+        <span class="k">while</span> <span class="n">cursor</span><span class="o">.</span><span class="n">goto_next_sibling</span><span class="p">():</span>
+            <span class="n">count</span> <span class="o">+=</span> <span class="n">count_nodes_with_cursor</span><span class="p">(</span><span class="n">cursor</span><span class="o">.</span><span class="n">node</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">count</span>
+</code></pre></div>
+
+<p><strong>But honestly?</strong> Only use TreeCursor if you're processing massive files (10,000+ line files) and profiling shows memory is an issue. The direct <code>.children</code> approach is clearer and fast enough for most cases.</p>
+<h3 id="real-world-example-optimizing-a-slow-script">Real-World Example: Optimizing a Slow Script</h3>
+<p>Let's walk through a real optimization:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Original: Slow for large codebases</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_complex_functions</span><span class="p">(</span><span class="n">directory</span><span class="p">):</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="c1"># Issue 1: Traverses file system multiple times</span>
+    <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">find_all_python_files</span><span class="p">(</span><span class="n">directory</span><span class="p">):</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="s1">&#39;rb&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="n">code</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+
+        <span class="n">tree</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
+
+        <span class="c1"># Issue 2: Traverses AST multiple times</span>
+        <span class="n">functions</span> <span class="o">=</span> <span class="n">find_all_functions</span><span class="p">(</span><span class="n">tree</span><span class="o">.</span><span class="n">root_node</span><span class="p">,</span> <span class="n">code</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">func</span> <span class="ow">in</span> <span class="n">functions</span><span class="p">:</span>
+            <span class="n">lines</span> <span class="o">=</span> <span class="n">count_lines</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">code</span><span class="p">)</span>
+            <span class="n">calls</span> <span class="o">=</span> <span class="n">count_function_calls</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">code</span><span class="p">)</span>
+
+            <span class="c1"># Issue 3: Does work even for simple functions</span>
+            <span class="k">if</span> <span class="n">lines</span> <span class="o">&gt;</span> <span class="mi">50</span> <span class="ow">or</span> <span class="n">calls</span> <span class="o">&gt;</span> <span class="mi">10</span><span class="p">:</span>
+                <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+                    <span class="s1">&#39;file&#39;</span><span class="p">:</span> <span class="n">file</span><span class="p">,</span>
+                    <span class="s1">&#39;name&#39;</span><span class="p">:</span> <span class="n">get_function_name</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">code</span><span class="p">),</span>
+                    <span class="s1">&#39;lines&#39;</span><span class="p">:</span> <span class="n">lines</span><span class="p">,</span>
+                    <span class="s1">&#39;calls&#39;</span><span class="p">:</span> <span class="n">calls</span>
+                <span class="p">})</span>
+
+    <span class="k">return</span> <span class="n">results</span>
+</code></pre></div>
+
+<p><strong>Optimization 1: Single AST traversal</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">analyze_function</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">source</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Do all analysis in one pass&quot;&quot;&quot;</span>
+    <span class="n">lines</span> <span class="o">=</span> <span class="n">source</span><span class="p">[</span><span class="n">node</span><span class="o">.</span><span class="n">start_byte</span><span class="p">:</span><span class="n">node</span><span class="o">.</span><span class="n">end_byte</span><span class="p">]</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf8&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s1">&#39;</span><span class="se">\n</span><span class="s1">&#39;</span><span class="p">)</span>
+
+    <span class="c1"># Count calls while traversing</span>
+    <span class="n">calls</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">count_calls</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+        <span class="k">nonlocal</span> <span class="n">calls</span>
+        <span class="k">if</span> <span class="n">n</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;call&#39;</span><span class="p">:</span>
+            <span class="n">calls</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">n</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+            <span class="n">count_calls</span><span class="p">(</span><span class="n">child</span><span class="p">)</span>
+
+    <span class="n">count_calls</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">lines</span><span class="p">,</span> <span class="n">calls</span>
+</code></pre></div>
+
+<p><strong>Optimization 2: Early filtering</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Check line count first (fast)</span>
+<span class="n">lines</span><span class="p">,</span> <span class="n">calls</span> <span class="o">=</span> <span class="n">analyze_function</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">code</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">lines</span> <span class="o">&lt;=</span> <span class="mi">50</span> <span class="ow">and</span> <span class="n">calls</span> <span class="o">&lt;=</span> <span class="mi">10</span><span class="p">:</span>
+    <span class="k">continue</span>  <span class="c1"># Skip simple functions early</span>
+</code></pre></div>
+
+<p><strong>Optimization 3: Generator for files</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">find_complex_functions</span><span class="p">(</span><span class="n">directory</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">find_all_python_files</span><span class="p">(</span><span class="n">directory</span><span class="p">):</span>  <span class="c1"># Already a generator</span>
+        <span class="c1"># Process one file at a time</span>
+        <span class="c1"># Memory usage stays constant</span>
+</code></pre></div>
+
+<p><strong>Result:</strong> 10x faster, uses 1/10th the memory.</p>
+<h3 id="when-not-to-optimize">When Not to Optimize</h3>
+<p>Remember: premature optimization is the root of all evil. Don't optimize if:</p>
+<ul>
+<li>Your code runs in under a second</li>
+<li>You only run it occasionally</li>
+<li>The bottleneck is I/O (disk, network), not your code</li>
+<li>The "slow" version is much clearer</li>
+</ul>
+<p>Write clear code first. Optimize only when you measure a real problem.</p>
+<h3 id="exercise-find-the-bottleneck">Exercise: Find the Bottleneck</h3>
+<p>Here's a slow function:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">extract_all_strings</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">source</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Extract all string literals from AST&quot;&quot;&quot;</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">traverse</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;string&#39;</span><span class="p">:</span>
+            <span class="n">text</span> <span class="o">=</span> <span class="n">source</span><span class="p">[</span><span class="n">node</span><span class="o">.</span><span class="n">start_byte</span><span class="p">:</span><span class="n">node</span><span class="o">.</span><span class="n">end_byte</span><span class="p">]</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf8&#39;</span><span class="p">)</span>
+            <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+
+        <span class="c1"># Get all children, then filter</span>
+        <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+            <span class="n">traverse</span><span class="p">(</span><span class="n">child</span><span class="p">)</span>
+
+    <span class="n">traverse</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+
+    <span class="c1"># Remove duplicates</span>
+    <span class="n">unique</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">results</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">s</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">unique</span><span class="p">:</span>
+            <span class="n">unique</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">unique</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Your task:</strong> Identify the performance issues and rewrite this function.</p>
+<details>
+<summary>Hints</summary>
+
+- The traversal itself is fine
+- The duplicate removal is O(n²)
+- Sorting at the end might not be necessary
+- Consider using a set
+
+</details>
+
+<hr />
+<h2 id="chapter-17-error-handling-and-robustness">Chapter 17: Error Handling and Robustness</h2>
+<p>Here's a hard truth: <strong>your first version will break on real data.</strong></p>
+<p>It doesn't matter how carefully you write your traversal code. Real-world data is messy:</p>
+<ul>
+<li>Missing fields</li>
+<li>Unexpected types</li>
+<li>Malformed HTML</li>
+<li>Encoding errors</li>
+<li>Permission issues</li>
+</ul>
+<p>Let's learn to write code that doesn't crash when reality hits.</p>
+<h3 id="the-defensive-mindset">The Defensive Mindset</h3>
+<p>Compare these two approaches:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Optimistic (crashes on messy data)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_user_email_bad</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">data</span><span class="p">[</span><span class="s1">&#39;users&#39;</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="s1">&#39;contact&#39;</span><span class="p">][</span><span class="s1">&#39;email&#39;</span><span class="p">]</span>
+
+<span class="c1"># Defensive (handles missing data)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_user_email_good</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+    <span class="n">users</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;users&#39;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">users</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">users</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
+    <span class="n">contact</span> <span class="o">=</span> <span class="n">users</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;contact&#39;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">contact</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
+    <span class="k">return</span> <span class="n">contact</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;email&#39;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>The good version is longer, yes. But it won't crash when:</p>
+<ul>
+<li>The <code>users</code> key is missing</li>
+<li>The <code>users</code> list is empty</li>
+<li>The first user has no <code>contact</code></li>
+<li>The contact has no <code>email</code></li>
+</ul>
+<p><strong>But wait</strong>—there's a cleaner way for simple path navigation:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_nested_value</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="o">*</span><span class="n">keys</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Safely navigate nested dicts&quot;&quot;&quot;</span>
+    <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">list</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="k">if</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">key</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">default</span>
+
+        <span class="k">if</span> <span class="n">data</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">default</span>
+
+    <span class="k">return</span> <span class="n">data</span>
+
+<span class="c1"># Use it</span>
+<span class="n">email</span> <span class="o">=</span> <span class="n">get_nested_value</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="s1">&#39;users&#39;</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;contact&#39;</span><span class="p">,</span> <span class="s1">&#39;email&#39;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s1">&#39;unknown&#39;</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="try-except-when-and-how">Try-Except: When and How</h3>
+<p><strong>Don't use try-except to hide logic errors.</strong> This is bad:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Bad: Catching your own mistakes</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">text</span>  <span class="c1"># What if structure differs?</span>
+<span class="k">except</span><span class="p">:</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="kc">None</span>
+</code></pre></div>
+
+<p><strong>Do use try-except for things outside your control:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Good: Handling I/O errors</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filepath</span><span class="p">,</span> <span class="s1">&#39;rb&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">content</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+<span class="k">except</span> <span class="ne">PermissionError</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Cannot access </span><span class="si">{</span><span class="n">filepath</span><span class="si">}</span><span class="s2">: permission denied&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="kc">None</span>
+<span class="k">except</span> <span class="ne">FileNotFoundError</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;File not found: </span><span class="si">{</span><span class="n">filepath</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+<span class="c1"># Good: Handling encoding issues</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="n">content</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">UnicodeDecodeError</span><span class="p">:</span>
+    <span class="c1"># Try alternate encoding</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="n">content</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;latin-1&#39;</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s1">&#39;replace&#39;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Be specific with exceptions:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Bad: Too broad</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">process_data</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># Catches everything!</span>
+    <span class="k">pass</span>
+
+<span class="c1"># Good: Specific handling</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">process_data</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">KeyError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Missing required key: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Invalid value format: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="handling-missing-data-in-traversals">Handling Missing Data in Traversals</h3>
+<p>Let's build a robust JSON traversal:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">find_all_values</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">target_key</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Find all values for a key, handling any data type&quot;&quot;&quot;</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">traverse</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">path</span><span class="o">=</span><span class="s2">&quot;root&quot;</span><span class="p">):</span>
+        <span class="c1"># Handle None</span>
+        <span class="k">if</span> <span class="n">obj</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span>
+
+        <span class="c1"># Handle dictionaries</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">obj</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="k">if</span> <span class="n">key</span> <span class="o">==</span> <span class="n">target_key</span><span class="p">:</span>
+                    <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+                        <span class="s1">&#39;path&#39;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+                        <span class="s1">&#39;value&#39;</span><span class="p">:</span> <span class="n">value</span>
+                    <span class="p">})</span>
+                <span class="c1"># Recurse into value</span>
+                <span class="n">traverse</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+        <span class="c1"># Handle lists</span>
+        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">obj</span><span class="p">):</span>
+                <span class="n">traverse</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">[</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">]&quot;</span><span class="p">)</span>
+
+        <span class="c1"># Primitives (strings, numbers, booleans) - base case</span>
+        <span class="c1"># No action needed, just return</span>
+
+    <span class="n">traverse</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">results</span>
+</code></pre></div>
+
+<p>This handles:</p>
+<ul>
+<li>Nested dicts</li>
+<li>Lists at any level</li>
+<li>Mixed types</li>
+<li>None values</li>
+<li>Empty containers</li>
+</ul>
+<h3 id="html-traversal-robustness">HTML Traversal Robustness</h3>
+<p>BeautifulSoup is forgiving, but you still need to be careful:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">extract_article_text</span><span class="p">(</span><span class="n">soup</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Extract text, handling missing elements gracefully&quot;&quot;&quot;</span>
+    <span class="n">article</span> <span class="o">=</span> <span class="n">soup</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">&#39;article&#39;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">article</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Warning: No &lt;article&gt; tag found&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="s2">&quot;&quot;</span>
+
+    <span class="c1"># Some elements might be text nodes, not tags</span>
+    <span class="n">paragraphs</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">elem</span> <span class="ow">in</span> <span class="n">article</span><span class="o">.</span><span class="n">descendants</span><span class="p">:</span>
+        <span class="c1"># Check if it&#39;s a tag (not a text node)</span>
+        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">elem</span><span class="p">,</span> <span class="s1">&#39;name&#39;</span><span class="p">)</span> <span class="ow">and</span> <span class="n">elem</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s1">&#39;p&#39;</span><span class="p">:</span>
+            <span class="n">text</span> <span class="o">=</span> <span class="n">elem</span><span class="o">.</span><span class="n">get_text</span><span class="p">(</span><span class="n">strip</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">text</span><span class="p">:</span>  <span class="c1"># Skip empty paragraphs</span>
+                <span class="n">paragraphs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="s1">&#39;</span><span class="se">\n\n</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">paragraphs</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="ast-traversal-with-error-recovery">AST Traversal with Error Recovery</h3>
+<p>Tree-sitter is robust, but your code needs to handle edge cases:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">extract_function_info</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">source</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Extract function details with error handling&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">type</span> <span class="o">!=</span> <span class="s1">&#39;function_definition&#39;</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Expected function_definition, got </span><span class="si">{</span><span class="n">node</span><span class="o">.</span><span class="n">type</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="c1"># Name might be missing (syntax error in source)</span>
+    <span class="n">name_node</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">child_by_field_name</span><span class="p">(</span><span class="s1">&#39;name&#39;</span><span class="p">)</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="s2">&quot;unknown&quot;</span>
+    <span class="k">if</span> <span class="n">name_node</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">name</span> <span class="o">=</span> <span class="n">source</span><span class="p">[</span><span class="n">name_node</span><span class="o">.</span><span class="n">start_byte</span><span class="p">:</span><span class="n">name_node</span><span class="o">.</span><span class="n">end_byte</span><span class="p">]</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">UnicodeDecodeError</span><span class="p">:</span>
+            <span class="n">name</span> <span class="o">=</span> <span class="s2">&quot;decode_error&quot;</span>
+
+    <span class="c1"># Parameters might be missing</span>
+    <span class="n">params_node</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">child_by_field_name</span><span class="p">(</span><span class="s1">&#39;parameters&#39;</span><span class="p">)</span>
+    <span class="n">param_count</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">if</span> <span class="n">params_node</span><span class="p">:</span>
+        <span class="c1"># Count parameter nodes</span>
+        <span class="n">param_count</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">params_node</span><span class="o">.</span><span class="n">children</span>
+                          <span class="k">if</span> <span class="n">child</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;identifier&#39;</span><span class="p">)</span>
+
+    <span class="c1"># Body is required, but might have errors</span>
+    <span class="n">body_node</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">child_by_field_name</span><span class="p">(</span><span class="s1">&#39;body&#39;</span><span class="p">)</span>
+    <span class="n">line_count</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">if</span> <span class="n">body_node</span><span class="p">:</span>
+        <span class="n">body_text</span> <span class="o">=</span> <span class="n">source</span><span class="p">[</span><span class="n">body_node</span><span class="o">.</span><span class="n">start_byte</span><span class="p">:</span><span class="n">body_node</span><span class="o">.</span><span class="n">end_byte</span><span class="p">]</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s1">&#39;replace&#39;</span><span class="p">)</span>
+        <span class="n">line_count</span> <span class="o">=</span> <span class="n">body_text</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s1">&#39;</span><span class="se">\n</span><span class="s1">&#39;</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s1">&#39;name&#39;</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
+        <span class="s1">&#39;params&#39;</span><span class="p">:</span> <span class="n">param_count</span><span class="p">,</span>
+        <span class="s1">&#39;lines&#39;</span><span class="p">:</span> <span class="n">line_count</span>
+    <span class="p">}</span>
+</code></pre></div>
+
+<h3 id="logging-for-debugging">Logging for Debugging</h3>
+<p>When traversal fails, you need to know where and why:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+
+<span class="n">logging</span><span class="o">.</span><span class="n">basicConfig</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">logging</span><span class="o">.</span><span class="n">DEBUG</span><span class="p">)</span>
+<span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">traverse_with_logging</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Traverse with detailed logging&quot;&quot;&quot;</span>
+    <span class="n">indent</span> <span class="o">=</span> <span class="s2">&quot;  &quot;</span> <span class="o">*</span> <span class="n">depth</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">indent</span><span class="si">}</span><span class="s2">Visiting: </span><span class="si">{</span><span class="n">node</span><span class="o">.</span><span class="n">type</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="c1"># Your traversal logic</span>
+        <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+            <span class="n">traverse_with_logging</span><span class="p">(</span><span class="n">child</span><span class="p">,</span> <span class="n">depth</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">indent</span><span class="si">}</span><span class="s2">Error at </span><span class="si">{</span><span class="n">node</span><span class="o">.</span><span class="n">type</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">indent</span><span class="si">}</span><span class="s2">Position: </span><span class="si">{</span><span class="n">node</span><span class="o">.</span><span class="n">start_point</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">raise</span>
+</code></pre></div>
+
+<p>For file system traversal:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">traverse_directory_safe</span><span class="p">(</span><span class="n">root_dir</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Traverse with error reporting&quot;&quot;&quot;</span>
+    <span class="k">for</span> <span class="n">dirpath</span><span class="p">,</span> <span class="n">dirnames</span><span class="p">,</span> <span class="n">filenames</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">walk</span><span class="p">(</span><span class="n">root_dir</span><span class="p">):</span>
+        <span class="c1"># Handle permission errors on directories</span>
+        <span class="n">dirnames</span><span class="p">[:]</span> <span class="o">=</span> <span class="p">[</span><span class="n">d</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">dirnames</span>
+                       <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">access</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">dirpath</span><span class="p">,</span> <span class="n">d</span><span class="p">),</span> <span class="n">os</span><span class="o">.</span><span class="n">R_OK</span><span class="p">)]</span>
+
+        <span class="k">for</span> <span class="n">filename</span> <span class="ow">in</span> <span class="n">filenames</span><span class="p">:</span>
+            <span class="n">filepath</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">dirpath</span><span class="p">,</span> <span class="n">filename</span><span class="p">)</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="c1"># Process file</span>
+                <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filepath</span><span class="p">,</span> <span class="s1">&#39;r&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+                    <span class="n">content</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+                    <span class="n">process</span><span class="p">(</span><span class="n">content</span><span class="p">)</span>
+
+            <span class="k">except</span> <span class="ne">PermissionError</span><span class="p">:</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Permission denied: </span><span class="si">{</span><span class="n">filepath</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">UnicodeDecodeError</span><span class="p">:</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Encoding error: </span><span class="si">{</span><span class="n">filepath</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Unexpected error in </span><span class="si">{</span><span class="n">filepath</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="exercise-make-it-bulletproof">Exercise: Make It Bulletproof</h3>
+<p>Here's fragile code:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">extract_prices</span><span class="p">(</span><span class="n">html</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Extract all prices from product listings&quot;&quot;&quot;</span>
+    <span class="n">soup</span> <span class="o">=</span> <span class="n">BeautifulSoup</span><span class="p">(</span><span class="n">html</span><span class="p">,</span> <span class="s1">&#39;html.parser&#39;</span><span class="p">)</span>
+    <span class="n">products</span> <span class="o">=</span> <span class="n">soup</span><span class="o">.</span><span class="n">find_all</span><span class="p">(</span><span class="s1">&#39;div&#39;</span><span class="p">,</span> <span class="n">class_</span><span class="o">=</span><span class="s1">&#39;product&#39;</span><span class="p">)</span>
+
+    <span class="n">prices</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">product</span> <span class="ow">in</span> <span class="n">products</span><span class="p">:</span>
+        <span class="n">price_text</span> <span class="o">=</span> <span class="n">product</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">&#39;span&#39;</span><span class="p">,</span> <span class="n">class_</span><span class="o">=</span><span class="s1">&#39;price&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">text</span>
+        <span class="c1"># Expect format: &quot;$19.99&quot;</span>
+        <span class="n">price</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">price_text</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">&#39;$&#39;</span><span class="p">,</span> <span class="s1">&#39;&#39;</span><span class="p">))</span>
+        <span class="n">prices</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">price</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">prices</span>
+</code></pre></div>
+
+<p><strong>Your task:</strong> Rewrite this to handle:</p>
+<ul>
+<li>Missing price spans</li>
+<li>Different price formats ("$19.99", "19.99", "€19,99")</li>
+<li>Non-numeric text in price spans</li>
+<li>Empty product divs</li>
+</ul>
+<hr />
+<h2 id="chapter-18-designing-reusable-traversal-functions">Chapter 18: Designing Reusable Traversal Functions</h2>
+<p>You've written traversal code for specific problems. Now let's talk about writing traversal code that you'll use again and again.</p>
+<p>The goal: write a function once, use it everywhere.</p>
+<h3 id="the-generic-traversal-pattern">The Generic Traversal Pattern</h3>
+<p>Here's the skeleton of most traversal problems:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">generic_traverse</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">condition_func</span><span class="p">,</span> <span class="n">action_func</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Traverse a tree structure.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        root: Starting node/dict/object</span>
+<span class="sd">        condition_func: (node) -&gt; bool - should we process this?</span>
+<span class="sd">        action_func: (node) -&gt; Any - what to do if condition is true</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        List of results from action_func</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">traverse</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+        <span class="c1"># Check condition</span>
+        <span class="k">if</span> <span class="n">condition_func</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="n">action_func</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">result</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+
+        <span class="c1"># Get children (customize per data type)</span>
+        <span class="n">children</span> <span class="o">=</span> <span class="n">get_children</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">children</span><span class="p">:</span>
+            <span class="n">traverse</span><span class="p">(</span><span class="n">child</span><span class="p">)</span>
+
+    <span class="n">traverse</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">results</span>
+</code></pre></div>
+
+<p>Now you can use it for different problems:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Find all function definitions</span>
+<span class="n">functions</span> <span class="o">=</span> <span class="n">generic_traverse</span><span class="p">(</span>
+    <span class="n">root</span><span class="o">=</span><span class="n">ast_root</span><span class="p">,</span>
+    <span class="n">condition_func</span><span class="o">=</span><span class="k">lambda</span> <span class="n">n</span><span class="p">:</span> <span class="n">n</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;function_definition&#39;</span><span class="p">,</span>
+    <span class="n">action_func</span><span class="o">=</span><span class="k">lambda</span> <span class="n">n</span><span class="p">:</span> <span class="n">extract_function_info</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">source</span><span class="p">)</span>
+<span class="p">)</span>
+
+<span class="c1"># Find all large files</span>
+<span class="n">large_files</span> <span class="o">=</span> <span class="n">generic_traverse</span><span class="p">(</span>
+    <span class="n">root</span><span class="o">=</span><span class="n">root_dir</span><span class="p">,</span>
+    <span class="n">condition_func</span><span class="o">=</span><span class="k">lambda</span> <span class="n">path</span><span class="p">:</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">getsize</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1_000_000</span><span class="p">,</span>
+    <span class="n">action_func</span><span class="o">=</span><span class="k">lambda</span> <span class="n">path</span><span class="p">:</span> <span class="n">path</span>
+<span class="p">)</span>
+</code></pre></div>
+
+<h3 id="the-visitor-pattern">The Visitor Pattern</h3>
+<p>For more complex cases, use the visitor pattern:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ASTVisitor</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Base class for AST traversal with specific handlers&quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">visit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Main entry point&quot;&quot;&quot;</span>
+        <span class="n">method_name</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">&#39;visit_</span><span class="si">{</span><span class="n">node</span><span class="o">.</span><span class="n">type</span><span class="si">}</span><span class="s1">&#39;</span>
+        <span class="n">visitor</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">method_name</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">generic_visit</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">visitor</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">generic_visit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Default: just traverse children&quot;&quot;&quot;</span>
+        <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">visit</span><span class="p">(</span><span class="n">child</span><span class="p">)</span>
+
+    <span class="c1"># Subclasses override specific visit_* methods</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">FunctionCollector</span><span class="p">(</span><span class="n">ASTVisitor</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">source</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">source</span> <span class="o">=</span> <span class="n">source</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">functions</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">visit_function_definition</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Called automatically for function nodes&quot;&quot;&quot;</span>
+        <span class="n">name_node</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">child_by_field_name</span><span class="p">(</span><span class="s1">&#39;name&#39;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">name_node</span><span class="p">:</span>
+            <span class="n">name</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="p">[</span><span class="n">name_node</span><span class="o">.</span><span class="n">start_byte</span><span class="p">:</span><span class="n">name_node</span><span class="o">.</span><span class="n">end_byte</span><span class="p">]</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf8&#39;</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">functions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+
+        <span class="c1"># Continue traversing children</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">generic_visit</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+
+<span class="c1"># Use it</span>
+<span class="n">collector</span> <span class="o">=</span> <span class="n">FunctionCollector</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
+<span class="n">collector</span><span class="o">.</span><span class="n">visit</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">collector</span><span class="o">.</span><span class="n">functions</span><span class="p">)</span>
+</code></pre></div>
+
+<p>This scales beautifully:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">CodeAnalyzer</span><span class="p">(</span><span class="n">ASTVisitor</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">source</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">source</span> <span class="o">=</span> <span class="n">source</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">functions</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">classes</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">imports</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">visit_function_definition</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">):</span>
+        <span class="c1"># Handle functions</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">functions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">extract_function_info</span><span class="p">(</span><span class="n">node</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">generic_visit</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">visit_class_definition</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">):</span>
+        <span class="c1"># Handle classes</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">classes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">extract_class_info</span><span class="p">(</span><span class="n">node</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">generic_visit</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">visit_import_statement</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">):</span>
+        <span class="c1"># Handle imports</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">imports</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">extract_import_info</span><span class="p">(</span><span class="n">node</span><span class="p">))</span>
+        <span class="c1"># No need to traverse import children</span>
+</code></pre></div>
+
+<h3 id="generator-vs-list-returns">Generator vs. List Returns</h3>
+<p><strong>Return a list when:</strong></p>
+<ul>
+<li>The result set is small</li>
+<li>You need to access results multiple times</li>
+<li>You need to count results first</li>
+</ul>
+<p><strong>Yield results when:</strong></p>
+<ul>
+<li>The result set might be large</li>
+<li>Processing can stop early</li>
+<li>You're chaining operations</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="c1"># List version: loads everything</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_all_functions</span><span class="p">(</span><span class="n">root</span><span class="p">):</span>
+    <span class="n">functions</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="c1"># ... traverse and append ...</span>
+    <span class="k">return</span> <span class="n">functions</span>
+
+<span class="c1"># Generator version: yields one at a time</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_all_functions</span><span class="p">(</span><span class="n">root</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">traverse</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;function_definition&#39;</span><span class="p">:</span>
+            <span class="k">yield</span> <span class="n">node</span>
+        <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+            <span class="k">yield from</span> <span class="n">traverse</span><span class="p">(</span><span class="n">child</span><span class="p">)</span>
+
+    <span class="k">yield from</span> <span class="n">traverse</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+
+<span class="c1"># Using the generator</span>
+<span class="k">for</span> <span class="n">func</span> <span class="ow">in</span> <span class="n">find_all_functions</span><span class="p">(</span><span class="n">root</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">is_what_i_need</span><span class="p">(</span><span class="n">func</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">func</span>  <span class="c1"># Can stop early!</span>
+</code></pre></div>
+
+<h3 id="configuration-objects-for-complex-traversals">Configuration Objects for Complex Traversals</h3>
+<p>When your traversal has many options, use a config object:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Optional</span>
+
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">TraversalConfig</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Configuration for file system traversal&quot;&quot;&quot;</span>
+    <span class="n">max_depth</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">follow_symlinks</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">include_hidden</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">file_filter</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">],</span> <span class="nb">bool</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">error_handler</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">,</span> <span class="ne">Exception</span><span class="p">],</span> <span class="kc">None</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">traverse_directory</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">TraversalConfig</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Flexible directory traversal&quot;&quot;&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">should_include</span><span class="p">(</span><span class="n">filename</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">config</span><span class="o">.</span><span class="n">include_hidden</span> <span class="ow">and</span> <span class="n">filename</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">&#39;.&#39;</span><span class="p">):</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">file_filter</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">config</span><span class="o">.</span><span class="n">file_filter</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">True</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">handle_error</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">error</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">error_handler</span><span class="p">:</span>
+            <span class="n">config</span><span class="o">.</span><span class="n">error_handler</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Error: </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="c1"># ... implementation using config ...</span>
+
+<span class="c1"># Use it</span>
+<span class="n">config</span> <span class="o">=</span> <span class="n">TraversalConfig</span><span class="p">(</span>
+    <span class="n">max_depth</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+    <span class="n">include_hidden</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">file_filter</span><span class="o">=</span><span class="k">lambda</span> <span class="n">f</span><span class="p">:</span> <span class="n">f</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">&#39;.py&#39;</span><span class="p">),</span>
+    <span class="n">error_handler</span><span class="o">=</span><span class="k">lambda</span> <span class="n">path</span><span class="p">,</span> <span class="n">err</span><span class="p">:</span> <span class="n">logging</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Skipped </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">err</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="p">)</span>
+
+<span class="n">traverse_directory</span><span class="p">(</span><span class="s1">&#39;/my/project&#39;</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="type-hints-for-clarity">Type Hints for Clarity</h3>
+<p>Type hints make your reusable functions easier to use:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypeVar</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Iterator</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Any</span>
+
+<span class="n">T</span> <span class="o">=</span> <span class="n">TypeVar</span><span class="p">(</span><span class="s1">&#39;T&#39;</span><span class="p">)</span>  <span class="c1"># Generic type variable</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">find_all</span><span class="p">(</span>
+    <span class="n">root</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="n">predicate</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="nb">bool</span><span class="p">],</span>
+    <span class="n">get_children</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Any</span><span class="p">]]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Generic tree traversal.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        root: The root node to start from</span>
+<span class="sd">        predicate: Function that returns True for nodes to collect</span>
+<span class="sd">        get_children: Function that returns an iterable of child nodes</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        List of all nodes where predicate returns True</span>
+
+<span class="sd">    Example:</span>
+<span class="sd">        # Find all dicts with &#39;error&#39; key</span>
+<span class="sd">        errors = find_all(</span>
+<span class="sd">            root=data,</span>
+<span class="sd">            predicate=lambda x: isinstance(x, dict) and &#39;error&#39; in x,</span>
+<span class="sd">            get_children=lambda x: x.values() if isinstance(x, dict)</span>
+<span class="sd">                                   else x if isinstance(x, list)</span>
+<span class="sd">                                   else []</span>
+<span class="sd">        )</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">traverse</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">predicate</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+            <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">get_children</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+            <span class="n">traverse</span><span class="p">(</span><span class="n">child</span><span class="p">)</span>
+
+    <span class="n">traverse</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">results</span>
+</code></pre></div>
+
+<h3 id="documentation-matters">Documentation Matters</h3>
+<p>Good documentation turns your traversal function into a tool others (including future you) can use:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">extract_functions</span><span class="p">(</span>
+    <span class="n">root_node</span><span class="p">,</span>
+    <span class="n">source</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span>
+    <span class="n">include_nested</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">min_lines</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Extract function information from a Python AST.</span>
+
+<span class="sd">    This function traverses a tree-sitter AST and collects metadata</span>
+<span class="sd">    about all function definitions found.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        root_node: The root node of the AST (from tree.root_node)</span>
+<span class="sd">        source: The original source code as bytes</span>
+<span class="sd">        include_nested: If True, includes functions defined inside other</span>
+<span class="sd">                       functions or classes. If False, only top-level</span>
+<span class="sd">                       functions are returned.</span>
+<span class="sd">        min_lines: Only return functions with at least this many lines</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        A list of dictionaries, each containing:</span>
+<span class="sd">            - &#39;name&#39;: Function name (str)</span>
+<span class="sd">            - &#39;line_start&#39;: Starting line number (int)</span>
+<span class="sd">            - &#39;line_end&#39;: Ending line number (int)</span>
+<span class="sd">            - &#39;params&#39;: List of parameter names (List[str])</span>
+<span class="sd">            - &#39;is_nested&#39;: Whether function is nested (bool)</span>
+
+<span class="sd">    Example:</span>
+<span class="sd">        &gt;&gt;&gt; tree = parser.parse(source_code)</span>
+<span class="sd">        &gt;&gt;&gt; functions = extract_functions(tree.root_node, source_code)</span>
+<span class="sd">        &gt;&gt;&gt; for func in functions:</span>
+<span class="sd">        ...     print(f&quot;{func[&#39;name&#39;]} ({func[&#39;line_end&#39;] - func[&#39;line_start&#39;]} lines)&quot;)</span>
+<span class="sd">        calculate (5 lines)</span>
+<span class="sd">        process_data (23 lines)</span>
+
+<span class="sd">    Note:</span>
+<span class="sd">        Functions with syntax errors may have incomplete information.</span>
+<span class="sd">        The &#39;name&#39; field will be &#39;unknown&#39; if the name cannot be extracted.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># Implementation...</span>
+</code></pre></div>
+
+<h3 id="building-a-traversal-library">Building a Traversal Library</h3>
+<p>Let's put it all together into a reusable module:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># traversal_tools.py</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">Reusable traversal utilities for trees, nested dicts, and file systems.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Iterator</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">TypeVar</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+
+<span class="n">T</span> <span class="o">=</span> <span class="n">TypeVar</span><span class="p">(</span><span class="s1">&#39;T&#39;</span><span class="p">)</span>
+
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">TraversalResult</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Container for traversal results with metadata&quot;&quot;&quot;</span>
+    <span class="n">value</span><span class="p">:</span> <span class="n">Any</span>
+    <span class="n">path</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">depth</span><span class="p">:</span> <span class="nb">int</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">traverse_dict</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span>
+    <span class="n">predicate</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="nb">bool</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">max_depth</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">TraversalResult</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Traverse nested dictionaries/lists yielding matching items.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        data: The dictionary to traverse</span>
+<span class="sd">        predicate: Function(key, value) -&gt; bool. If None, yields all items.</span>
+<span class="sd">        max_depth: Maximum depth to traverse. None for unlimited.</span>
+
+<span class="sd">    Yields:</span>
+<span class="sd">        TraversalResult objects for matching items</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">traverse</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">path</span><span class="o">=</span><span class="s2">&quot;root&quot;</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">max_depth</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">depth</span> <span class="o">&gt;</span> <span class="n">max_depth</span><span class="p">:</span>
+            <span class="k">return</span>
+
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">obj</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="n">current_path</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">&quot;</span>
+
+                <span class="k">if</span> <span class="n">predicate</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">predicate</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+                    <span class="k">yield</span> <span class="n">TraversalResult</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">current_path</span><span class="p">,</span> <span class="n">depth</span><span class="p">)</span>
+
+                <span class="k">yield from</span> <span class="n">traverse</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">current_path</span><span class="p">,</span> <span class="n">depth</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+
+        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">obj</span><span class="p">):</span>
+                <span class="n">current_path</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">[</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">]&quot;</span>
+                <span class="k">yield from</span> <span class="n">traverse</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">current_path</span><span class="p">,</span> <span class="n">depth</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+
+    <span class="k">yield from</span> <span class="n">traverse</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">find_by_key</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">target_key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Find all values for a specific key anywhere in nested structure.</span>
+
+<span class="sd">    This is a convenience wrapper around traverse_dict.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        data: Nested dictionary/list structure</span>
+<span class="sd">        target_key: The key to search for</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        List of all values found for that key</span>
+
+<span class="sd">    Example:</span>
+<span class="sd">        &gt;&gt;&gt; data = {&#39;user&#39;: {&#39;email&#39;: &#39;a@b.com&#39;}, &#39;admin&#39;: {&#39;email&#39;: &#39;c@d.com&#39;}}</span>
+<span class="sd">        &gt;&gt;&gt; find_by_key(data, &#39;email&#39;)</span>
+<span class="sd">        [&#39;a@b.com&#39;, &#39;c@d.com&#39;]</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">traverse_dict</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">predicate</span><span class="o">=</span><span class="k">lambda</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="n">k</span> <span class="o">==</span> <span class="n">target_key</span><span class="p">):</span>
+        <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">results</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">find_by_value</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">target_value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Find all paths to a specific value in nested structure.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        data: Nested dictionary/list structure</span>
+<span class="sd">        target_value: The value to search for</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        List of paths where the value was found</span>
+
+<span class="sd">    Example:</span>
+<span class="sd">        &gt;&gt;&gt; data = {&#39;a&#39;: 1, &#39;b&#39;: {&#39;c&#39;: 1}}</span>
+<span class="sd">        &gt;&gt;&gt; find_by_value(data, 1)</span>
+<span class="sd">        [&#39;root.a&#39;, &#39;root.b.c&#39;]</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">paths</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">traverse_dict</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">predicate</span><span class="o">=</span><span class="k">lambda</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="n">v</span> <span class="o">==</span> <span class="n">target_value</span><span class="p">):</span>
+        <span class="n">paths</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">path</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">paths</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">TreeVisitor</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Base class for custom tree traversals using the visitor pattern.</span>
+
+<span class="sd">    Subclass this and override visit_* methods to handle specific node types.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">get_children</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Any</span><span class="p">]]):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Args:</span>
+<span class="sd">            get_children: Function that returns children for any node</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">get_children</span> <span class="o">=</span> <span class="n">get_children</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">visit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Visit a node and all its descendants.</span>
+
+<span class="sd">        Override visit_&lt;type&gt; methods in subclasses for custom handling.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># Try to call specific visitor method</span>
+        <span class="n">node_type</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="s1">&#39;type&#39;</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="n">node</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
+        <span class="n">method_name</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">&#39;visit_</span><span class="si">{</span><span class="n">node_type</span><span class="si">}</span><span class="s1">&#39;</span>
+        <span class="n">visitor</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">method_name</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">generic_visit</span><span class="p">)</span>
+
+        <span class="n">visitor</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">depth</span><span class="p">)</span>
+
+        <span class="c1"># Traverse children</span>
+        <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_children</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">visit</span><span class="p">(</span><span class="n">child</span><span class="p">,</span> <span class="n">depth</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">generic_visit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">depth</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Default visitor. Override this or specific visit_* methods.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">pass</span>
+
+<span class="c1"># Example usage in comments:</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd"># Using traverse_dict:</span>
+<span class="sd">data = {...}</span>
+<span class="sd">for result in traverse_dict(data, max_depth=3):</span>
+<span class="sd">    print(f&quot;{result.path}: {result.value}&quot;)</span>
+
+<span class="sd"># Using find_by_key:</span>
+<span class="sd">emails = find_by_key(api_response, &#39;email&#39;)</span>
+
+<span class="sd"># Using TreeVisitor:</span>
+<span class="sd">class MyVisitor(TreeVisitor):</span>
+<span class="sd">    def __init__(self):</span>
+<span class="sd">        super().__init__(get_children=lambda node: node.children)</span>
+<span class="sd">        self.function_count = 0</span>
+
+<span class="sd">    def visit_function_definition(self, node, depth):</span>
+<span class="sd">        self.function_count += 1</span>
+
+<span class="sd">visitor = MyVisitor()</span>
+<span class="sd">visitor.visit(ast_root)</span>
+<span class="sd">print(visitor.function_count)</span>
+<span class="sd">&quot;&quot;&quot;</span>
+</code></pre></div>
+
+<h3 id="exercise-build-your-own-utility">Exercise: Build Your Own Utility</h3>
+<p>Create a reusable function that:</p>
+<ol>
+<li>Traverses any tree-like structure</li>
+<li>Collects statistics (node count by type, max depth, etc.)</li>
+<li>Can be configured to stop early</li>
+<li>Handles errors gracefully</li>
+<li>Has clear documentation and type hints</li>
+</ol>
+<p>Here's a starting point:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Dict</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">TreeStats</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Statistics collected during tree traversal&quot;&quot;&quot;</span>
+    <span class="n">total_nodes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">max_depth</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">node_type_counts</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">node_type_counts</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">node_type_counts</span> <span class="o">=</span> <span class="p">{}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">analyze_tree</span><span class="p">(</span>
+    <span class="n">root</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="n">get_type</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="nb">str</span><span class="p">],</span>
+    <span class="n">get_children</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="nb">list</span><span class="p">],</span>
+    <span class="n">max_nodes</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">TreeStats</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Analyze tree structure and collect statistics.</span>
+
+<span class="sd">    Your implementation here...</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">pass</span>
+</code></pre></div>
+
+<p><strong>Bonus challenge:</strong> Add timing information and memory usage tracking.</p>
+<hr />
+<h2 id="closing-thoughts-on-part-vi">Closing Thoughts on Part VI</h2>
+<p>You've learned to recognize problem types, optimize when needed, handle errors gracefully, and design reusable functions.</p>
+<p>But here's the real lesson: <strong>these patterns are everywhere.</strong></p>
+<p>Once you see the traversal pattern in file systems, you'll see it in:</p>
+<ul>
+<li>Database query results</li>
+<li>Configuration hierarchies</li>
+<li>UI component trees</li>
+<li>Network packet structures</li>
+<li>Game scene graphs</li>
+</ul>
+<p>The specifics change. The pattern doesn't.</p>
+<p>In the next part, we'll see this pattern in action with real-world case studies—showing you how professionals approach these problems from start to finish.</p>
+        </div>
+        <div class="footer">
+            Generated on 2025-11-11 12:27:34 | Made with ❤️ by GitHub Pages Generator
+        </div>
+    </div>
+    <script>
+        // Syntax highlighting for code blocks
+        document.addEventListener('DOMContentLoaded', (event) => {
+            // Highlight code blocks
+            document.querySelectorAll('pre code').forEach((block) => {
+                hljs.highlightElement(block);
+            });
+            
+            // Add copy buttons to code blocks
+            document.querySelectorAll('pre').forEach((pre) => {
+                const button = document.createElement('button');
+                button.className = 'copy-btn';
+                button.textContent = 'Copy';
+                
+                button.addEventListener('click', () => {
+                    const code = pre.querySelector('code').textContent;
+                    navigator.clipboard.writeText(code).then(() => {
+                        button.textContent = 'Copied!';
+                        button.classList.add('copied');
+                        setTimeout(() => {
+                            button.textContent = 'Copy';
+                            button.classList.remove('copied');
+                        }, 2000);
+                    }).catch(err => {
+                        console.error('Failed to copy:', err);
+                        button.textContent = 'Error';
+                        setTimeout(() => {
+                            button.textContent = 'Copy';
+                        }, 2000);
+                    });
+                });
+                
+                pre.appendChild(button);
+            });
+        });
+    </script>
+</body>
+</html>

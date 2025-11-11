@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>nested_traversal_part5</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-code: #0f172a;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+            --accent: #06b6d4;
+            --success: #10b981;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.7; 
+            color: var(--text-primary); 
+            background: var(--bg-main);
+        }
+        
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 20px; 
+        }
+        
+        .home-btn { 
+            position: fixed; 
+            top: 20px; 
+            right: 20px; 
+            background: var(--accent);
+            color: white; 
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            text-decoration: none; 
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(6, 182, 212, 0.4);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .home-btn:hover { 
+            background: #0891b2;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(6, 182, 212, 0.5);
+        }
+        
+        .breadcrumb { 
+            background: var(--bg-card);
+            padding: 12px 0; 
+            margin-bottom: 24px; 
+            font-size: 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        
+        .breadcrumb a { 
+            color: var(--accent);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        
+        .breadcrumb a:hover { 
+            color: var(--primary);
+            text-decoration: underline;
+        }
+        
+        .content { 
+            background: var(--bg-card);
+            padding: 3rem; 
+            border-radius: 16px; 
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+        }
+        
+        .file-list { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); 
+            gap: 1.5rem; 
+            margin: 2rem 0; 
+        }
+        
+        .file-item { 
+            padding: 1.5rem; 
+            border: 1px solid var(--border);
+            border-radius: 12px; 
+            background: var(--bg-main);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .file-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .file-item:hover { 
+            transform: translateY(-4px); 
+            box-shadow: 0 8px 30px rgba(99, 102, 241, 0.3);
+            border-color: var(--primary);
+        }
+        
+        .file-item:hover::before {
+            opacity: 1;
+        }
+        
+        .file-item a { 
+            color: var(--text-primary);
+            text-decoration: none; 
+            font-weight: 600; 
+            display: block;
+            font-size: 1.1rem;
+        }
+        
+        .file-item a:hover { 
+            color: var(--primary);
+        }
+        
+        .file-type { 
+            font-size: 13px; 
+            color: var(--text-secondary);
+            margin-top: 8px; 
+            font-weight: 500;
+        }
+        
+        /* Code Blocks */
+        pre { 
+            background: var(--bg-code);
+            padding: 1.5rem; 
+            border-radius: 12px; 
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            margin: 1.5rem 0;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+        
+        pre code { 
+            background: none;
+            padding: 0;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+        
+        /* Copy Button */
+        .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+            opacity: 0.7;
+            z-index: 10;
+        }
+        
+        .copy-btn:hover {
+            opacity: 1;
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+        
+        .copy-btn.copied {
+            background: var(--success);
+        }
+        
+        pre:hover .copy-btn {
+            opacity: 1;
+        }
+        
+        /* Inline Code */
+        code { 
+            background: var(--bg-code);
+            color: #8b5cf6;
+            padding: 3px 8px; 
+            border-radius: 6px; 
+            font-size: 1.1em;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            border: 1px solid var(--border);
+        }
+        
+        /* Headings */
+        h1, h2, h3, h4, h5, h6 { 
+            color: var(--text-primary);
+            margin: 2rem 0 1rem 0;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        
+        h1 { 
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 12px;
+            margin-bottom: 1.5rem;
+        }
+        
+        h2 { 
+            font-size: 2rem;
+            color: var(--primary);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 8px;
+        }
+        
+        h3 { 
+            font-size: 1.5rem;
+            color: var(--accent);
+        }
+        
+        /* Links */
+        a { 
+            color: var(--accent);
+            transition: color 0.2s;
+        }
+        
+        a:hover { 
+            color: var(--primary);
+        }
+        
+        /* Paragraphs */
+        p {
+            margin: 1rem 0;
+            color: var(--text-secondary);
+        }
+        
+        /* Lists */
+        ul, ol {
+            margin: 1rem 0;
+            padding-left: 2rem;
+            color: var(--text-secondary);
+        }
+        
+        li {
+            margin: 0.5rem 0;
+        }
+        
+        /* Tables */
+        table { 
+            border-collapse: collapse;
+            width: 100%;
+            margin: 1.5rem 0;
+            background: var(--bg-main);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        th, td { 
+            border: 1px solid var(--border);
+            padding: 12px 16px;
+            text-align: left;
+        }
+        
+        th { 
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background: var(--bg-card);
+        }
+        
+        /* Blockquotes */
+        blockquote {
+            border-left: 4px solid var(--primary);
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            background: var(--bg-main);
+            border-radius: 0 8px 8px 0;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+        
+        /* Horizontal Rule */
+        hr {
+            border: none;
+            border-top: 2px solid var(--border);
+            margin: 2rem 0;
+        }
+        
+        .footer { 
+            text-align: center; 
+            padding: 2rem; 
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border);
+            margin-top: 3rem; 
+            font-size: 14px;
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 12px;
+            height: 12px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--bg-main);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 6px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+        
+        @media (max-width: 768px) {
+            .container { padding: 10px; }
+            .file-list { grid-template-columns: 1fr; }
+            .content { padding: 1.5rem; }
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <a href="./index.html" class="home-btn">🏠</a>
+    <div class="container">
+        <div class="breadcrumb">
+            <div style="padding: 0 20px;">
+                <a href="./index.html">🏠 Home</a>
+            </div>
+        </div>
+        <div class="content">
+            <h1 id="part-v-abstract-syntax-trees-tree-sitter">Part V: Abstract Syntax Trees (Tree-sitter)</h1>
+<hr />
+<h2 id="chapter-11-introduction-to-tree-sitter">Chapter 11: Introduction to Tree-sitter</h2>
+<h3 id="what-is-an-ast">What Is an AST?</h3>
+<p>When Python reads your code, it doesn't just see text. It sees structure. Consider this simple function:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">greet</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;Hello, </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">&quot;</span>
+</code></pre></div>
+
+<p>To you and me, this is a function definition. To Python, it's a <em>tree</em> of connected concepts: a function node, with a name child, a parameters child, and a body child. That body contains a return statement, which contains a formatted string, which itself has parts.</p>
+<p>This tree structure—where every piece of code is a node with a type and children—is called an <strong>Abstract Syntax Tree</strong> (AST).</p>
+<h3 id="why-asts-matter">Why ASTs Matter</h3>
+<p>Think about what a code editor can do: it can find all function definitions, highlight syntax correctly, rename variables safely, or analyze complexity. None of this works by searching text. It all works by understanding structure.</p>
+<p>When you want to:</p>
+<ul>
+<li>Find every function call in a codebase</li>
+<li>Extract all class definitions with their methods</li>
+<li>Analyze import patterns</li>
+<li>Build documentation automatically</li>
+<li>Detect code patterns or anti-patterns</li>
+</ul>
+<p>You need to work with the AST, not raw text.</p>
+<h3 id="meet-tree-sitter">Meet Tree-sitter</h3>
+<p>Tree-sitter is a parser generator that builds ASTs from source code. Unlike Python's built-in <code>ast</code> module (which only works for Python), tree-sitter supports dozens of languages with the same interface. You can analyze Python, JavaScript, Rust, or Go using identical patterns.</p>
+<p>Let's get started:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">tree_sitter</span><span class="w"> </span><span class="kn">import</span> <span class="n">Parser</span><span class="p">,</span> <span class="n">Language</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tree_sitter_python</span>
+
+<span class="c1"># Create a parser for Python</span>
+<span class="n">parser</span> <span class="o">=</span> <span class="n">Parser</span><span class="p">()</span>
+<span class="n">parser</span><span class="o">.</span><span class="n">set_language</span><span class="p">(</span><span class="n">tree_sitter_python</span><span class="o">.</span><span class="n">language</span><span class="p">())</span>
+
+<span class="c1"># Parse some code</span>
+<span class="n">source_code</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">def calculate(x, y):</span>
+<span class="s2">    result = x + y</span>
+<span class="s2">    return result</span>
+<span class="s2">&quot;&quot;&quot;</span>
+
+<span class="n">tree</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">source_code</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">tree</span><span class="o">.</span><span class="n">root_node</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Output:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="p">&lt;</span><span class="nx">Node</span><span class="w"> </span><span class="k">type</span><span class="p">=</span><span class="nx">module</span><span class="p">,</span><span class="w"> </span><span class="nx">start_point</span><span class="p">=(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="nx">end_point</span><span class="p">=(</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)&gt;</span>
+</code></pre></div>
+
+<p>Notice we got a <code>Node</code> object. This is our entry point—the root of the tree.</p>
+<h3 id="understanding-tree-sitter-nodes">Understanding Tree-sitter Nodes</h3>
+<p>Every node in a tree-sitter AST has these key attributes:</p>
+<p><strong><code>.type</code></strong> - A string describing what kind of node this is:</p>
+<div class="codehilite"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">tree</span><span class="o">.</span><span class="n">root_node</span><span class="o">.</span><span class="n">type</span><span class="p">)</span>  <span class="c1"># &#39;module&#39;</span>
+</code></pre></div>
+
+<p><strong><code>.children</code></strong> - A list of child nodes:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">tree</span><span class="o">.</span><span class="n">root_node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  </span><span class="si">{</span><span class="n">child</span><span class="o">.</span><span class="n">type</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="c1"># function_definition</span>
+</code></pre></div>
+
+<p><strong><code>.start_byte</code> and <code>.end_byte</code></strong> - Where this node appears in the source:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">func_node</span> <span class="o">=</span> <span class="n">tree</span><span class="o">.</span><span class="n">root_node</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">func_node</span><span class="o">.</span><span class="n">start_byte</span><span class="p">,</span> <span class="n">func_node</span><span class="o">.</span><span class="n">end_byte</span><span class="p">)</span>  <span class="c1"># 1, 51</span>
+</code></pre></div>
+
+<p><strong><code>.text</code></strong> - The actual source code for this node (as bytes):</p>
+<div class="codehilite"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">func_node</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+<span class="c1"># b&#39;def calculate(x, y):\n    result = x + y\n    return result&#39;</span>
+</code></pre></div>
+
+<h3 id="our-first-traversal-seeing-the-structure">Our First Traversal: Seeing the Structure</h3>
+<p>Let's write a simple function to visualize the tree. Notice how we'll approach this—not trying to build something perfect immediately, but starting with something straightforward that works:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">print_tree</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+    <span class="c1"># Show this node</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;  &quot;</span> <span class="o">*</span> <span class="n">indent</span> <span class="o">+</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">node</span><span class="o">.</span><span class="n">type</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="c1"># Show all children</span>
+    <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+        <span class="n">print_tree</span><span class="p">(</span><span class="n">child</span><span class="p">,</span> <span class="n">indent</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+
+<span class="c1"># Try it</span>
+<span class="n">tree</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">source_code</span><span class="p">)</span>
+<span class="n">print_tree</span><span class="p">(</span><span class="n">tree</span><span class="o">.</span><span class="n">root_node</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Output:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="k">module</span>
+<span class="w">  </span><span class="n">function_definition</span>
+<span class="w">    </span><span class="n">def</span>
+<span class="w">    </span><span class="n">identifier</span>
+<span class="w">    </span><span class="n">parameters</span>
+<span class="w">      </span><span class="p">(</span>
+<span class="w">      </span><span class="n">identifier</span>
+<span class="w">      </span><span class="p">,</span>
+<span class="w">      </span><span class="n">identifier</span>
+<span class="w">      </span><span class="p">)</span>
+<span class="w">    </span><span class="o">:</span>
+<span class="w">    </span><span class="n">block</span>
+<span class="w">      </span><span class="n">expression_statement</span>
+<span class="w">        </span><span class="n">assignment</span>
+<span class="w">          </span><span class="n">identifier</span>
+<span class="w">          </span><span class="o">=</span>
+<span class="w">          </span><span class="n">binary_operator</span>
+<span class="w">            </span><span class="n">identifier</span>
+<span class="w">            </span><span class="o">+</span>
+<span class="w">            </span><span class="n">identifier</span>
+<span class="w">      </span><span class="n">return_statement</span>
+<span class="w">        </span><span class="k">return</span>
+<span class="w">        </span><span class="n">identifier</span>
+</code></pre></div>
+
+<p>Look at this output carefully. Do you see the pattern? Every part of your code—keywords like <code>def</code> and <code>return</code>, operators like <code>+</code>, even punctuation like <code>:</code> and <code>,</code>—becomes a node in the tree.</p>
+<h3 id="the-mental-shift">The Mental Shift</h3>
+<p>You've already learned this pattern with file systems and JSON:</p>
+<ul>
+<li><strong>File system:</strong> Directories contain files and subdirectories</li>
+<li><strong>JSON:</strong> Dictionaries contain keys with values (which might be more dictionaries)</li>
+<li><strong>AST:</strong> Nodes have types and contain child nodes</li>
+</ul>
+<p>It's the same recursive structure we've been working with. The only new piece is that instead of directory names or dictionary keys, we now have <em>node types</em> like <code>function_definition</code> or <code>binary_operator</code>.</p>
+<h3 id="exercise-visualizing-your-own-code">Exercise: Visualizing Your Own Code</h3>
+<p>Take this challenge:</p>
+<ol>
+<li>Parse a simple Python file you wrote recently</li>
+<li>Use <code>print_tree()</code> to visualize its structure</li>
+<li>Find one pattern in the output that surprised you</li>
+<li>Identify where in the tree a specific line of your code appears</li>
+</ol>
+<p>Start with something small—maybe 10-15 lines. The goal is to build intuition about how code becomes structure.</p>
+<p><strong>Hint:</strong> When you look at the output, try to match each node back to a piece of your source code. What node type represents a function call? An if statement? A list comprehension?</p>
+<hr />
+<h2 id="chapter-12-tree-sitter-access-patterns">Chapter 12: Tree-sitter Access Patterns</h2>
+<p>Now that we understand what an AST node is, let's explore how to navigate them. Tree-sitter gives us three distinct approaches, and choosing the right one matters.</p>
+<h3 id="the-simple-path-direct-access">The Simple Path: Direct Access</h3>
+<p>Most of the time, working with <code>.children</code> is all you need:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">source</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;x = 5 + 3&quot;</span>
+<span class="n">tree</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
+<span class="n">root</span> <span class="o">=</span> <span class="n">tree</span><span class="o">.</span><span class="n">root_node</span>
+
+<span class="c1"># Navigate down the tree</span>
+<span class="n">assignment</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># expression_statement</span>
+<span class="n">actual_assignment</span> <span class="o">=</span> <span class="n">assignment</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># assignment</span>
+<span class="n">left_side</span> <span class="o">=</span> <span class="n">actual_assignment</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># identifier &#39;x&#39;</span>
+<span class="n">operator</span> <span class="o">=</span> <span class="n">actual_assignment</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># &#39;=&#39;</span>
+<span class="n">right_side</span> <span class="o">=</span> <span class="n">actual_assignment</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>  <span class="c1"># binary_operator</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">left_side</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>  <span class="c1"># b&#39;x&#39;</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">right_side</span><span class="o">.</span><span class="n">type</span><span class="p">)</span>  <span class="c1"># binary_operator</span>
+</code></pre></div>
+
+<p>This works exactly like navigating nested lists or dictionaries. But there's a catch—what if the structure changes slightly?</p>
+<div class="codehilite"><pre><span></span><code><span class="n">source</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;x = y = 5&quot;</span>  <span class="c1"># Chained assignment</span>
+<span class="n">tree</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
+<span class="c1"># Now the structure is different!</span>
+</code></pre></div>
+
+<p>Counting child positions (<code>children[0]</code>, <code>children[1]</code>) makes code brittle. Let's see a better way.</p>
+<h3 id="semantic-access-field-names">Semantic Access: Field Names</h3>
+<p>Tree-sitter nodes often have <em>named fields</em> that describe what a child represents semantically:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">source</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">def process(data):</span>
+<span class="s2">    return data * 2</span>
+<span class="s2">&quot;&quot;&quot;</span>
+
+<span class="n">tree</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
+<span class="n">func</span> <span class="o">=</span> <span class="n">tree</span><span class="o">.</span><span class="n">root_node</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># function_definition</span>
+
+<span class="c1"># Instead of counting positions:</span>
+<span class="n">name_node</span> <span class="o">=</span> <span class="n">func</span><span class="o">.</span><span class="n">child_by_field_name</span><span class="p">(</span><span class="s1">&#39;name&#39;</span><span class="p">)</span>
+<span class="n">params_node</span> <span class="o">=</span> <span class="n">func</span><span class="o">.</span><span class="n">child_by_field_name</span><span class="p">(</span><span class="s1">&#39;parameters&#39;</span><span class="p">)</span>
+<span class="n">body_node</span> <span class="o">=</span> <span class="n">func</span><span class="o">.</span><span class="n">child_by_field_name</span><span class="p">(</span><span class="s1">&#39;body&#39;</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">name_node</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>  <span class="c1"># b&#39;process&#39;</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">body_node</span><span class="o">.</span><span class="n">type</span><span class="p">)</span>   <span class="c1"># block</span>
+</code></pre></div>
+
+<p>This is more robust because it doesn't depend on the exact order of punctuation nodes like <code>def</code> or <code>:</code>.</p>
+<p><strong>When to use each:</strong></p>
+<ul>
+<li>Use <code>.children</code> when exploring or when you need <em>every</em> node (including punctuation)</li>
+<li>Use <code>.child_by_field_name()</code> when you know what semantic part you want</li>
+</ul>
+<h3 id="the-manual-approach-treecursor">The Manual Approach: TreeCursor</h3>
+<p>Here's where many learners hit confusion. Tree-sitter has a <code>.walk()</code> method that returns a <code>TreeCursor</code>. But <strong>a TreeCursor is not a generator</strong>. It doesn't iterate. It's more like a <em>finger pointing at a node</em>, which you manually move around.</p>
+<p>Let me show you what it does, and then we'll discuss when you'd actually want it:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">cursor</span> <span class="o">=</span> <span class="n">tree</span><span class="o">.</span><span class="n">root_node</span><span class="o">.</span><span class="n">walk</span><span class="p">()</span>
+
+<span class="c1"># TreeCursor starts at the root</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">cursor</span><span class="o">.</span><span class="n">node</span><span class="o">.</span><span class="n">type</span><span class="p">)</span>  <span class="c1"># module</span>
+
+<span class="c1"># Manually move down to first child</span>
+<span class="k">if</span> <span class="n">cursor</span><span class="o">.</span><span class="n">goto_first_child</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">cursor</span><span class="o">.</span><span class="n">node</span><span class="o">.</span><span class="n">type</span><span class="p">)</span>  <span class="c1"># function_definition</span>
+
+    <span class="c1"># Move to next sibling (if there was one)</span>
+    <span class="k">if</span> <span class="n">cursor</span><span class="o">.</span><span class="n">goto_next_sibling</span><span class="p">():</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Found a sibling&quot;</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;No sibling&quot;</span><span class="p">)</span>
+
+    <span class="c1"># Move back up</span>
+    <span class="n">cursor</span><span class="o">.</span><span class="n">goto_parent</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">cursor</span><span class="o">.</span><span class="n">node</span><span class="o">.</span><span class="n">type</span><span class="p">)</span>  <span class="c1"># Back to module</span>
+</code></pre></div>
+
+<p>Notice: you're calling methods to move a pointer. No loops, no iteration. You control every movement.</p>
+<h3 id="the-critical-confusion-to-avoid">The Critical Confusion to Avoid</h3>
+<p>Many developers see <code>.walk()</code> and <code>.children</code> and try to combine them:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># ❌ DON&#39;T DO THIS</span>
+<span class="n">cursor</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">walk</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">cursor</span><span class="o">.</span><span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>  <span class="c1"># This defeats the purpose!</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">child</span><span class="o">.</span><span class="n">type</span><span class="p">)</span>
+</code></pre></div>
+
+<p>If you're using <code>.children</code>, you don't need <code>.walk()</code> at all. Just use the node directly:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># ✅ DO THIS INSTEAD</span>
+<span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">root</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">child</span><span class="o">.</span><span class="n">type</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="so-when-do-you-use-treecursor">So When DO You Use TreeCursor?</h3>
+<p>TreeCursor exists for one main reason: <strong>memory efficiency when traversing enormous trees</strong>.</p>
+<p>When you access <code>.children</code>, tree-sitter creates a Python list of all child nodes. For a huge file, this uses memory. A TreeCursor, by contrast, is just a pointer—it doesn't allocate child lists until you ask for them.</p>
+<p>For typical scripts and files (under 1000 lines), this rarely matters. Use the simple <code>.children</code> approach. But if you're analyzing massive codebases or working in memory-constrained environments, TreeCursor gives you fine control.</p>
+<p>Here's a realistic pattern if you need it:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">find_all_functions_with_cursor</span><span class="p">(</span><span class="n">root</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Memory-efficient function finder using TreeCursor&quot;&quot;&quot;</span>
+    <span class="n">functions</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">traverse</span><span class="p">(</span><span class="n">cursor</span><span class="p">):</span>
+        <span class="c1"># Check current node</span>
+        <span class="k">if</span> <span class="n">cursor</span><span class="o">.</span><span class="n">node</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;function_definition&#39;</span><span class="p">:</span>
+            <span class="n">name</span> <span class="o">=</span> <span class="n">cursor</span><span class="o">.</span><span class="n">node</span><span class="o">.</span><span class="n">child_by_field_name</span><span class="p">(</span><span class="s1">&#39;name&#39;</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">name</span><span class="p">:</span>
+                <span class="n">functions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">name</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">))</span>
+
+        <span class="c1"># Visit children</span>
+        <span class="k">if</span> <span class="n">cursor</span><span class="o">.</span><span class="n">goto_first_child</span><span class="p">():</span>
+            <span class="n">traverse</span><span class="p">(</span><span class="n">cursor</span><span class="p">)</span>  <span class="c1"># Visit first child</span>
+
+            <span class="k">while</span> <span class="n">cursor</span><span class="o">.</span><span class="n">goto_next_sibling</span><span class="p">():</span>
+                <span class="n">traverse</span><span class="p">(</span><span class="n">cursor</span><span class="p">)</span>  <span class="c1"># Visit siblings</span>
+
+            <span class="n">cursor</span><span class="o">.</span><span class="n">goto_parent</span><span class="p">()</span>  <span class="c1"># Go back up</span>
+
+    <span class="n">cursor</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">walk</span><span class="p">()</span>
+    <span class="n">traverse</span><span class="p">(</span><span class="n">cursor</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">functions</span>
+</code></pre></div>
+
+<p>But honestly? For most purposes, this is cleaner and works just as well:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">find_all_functions</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Simple recursive function finder&quot;&quot;&quot;</span>
+    <span class="n">functions</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;function_definition&#39;</span><span class="p">:</span>
+        <span class="n">name</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">child_by_field_name</span><span class="p">(</span><span class="s1">&#39;name&#39;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">name</span><span class="p">:</span>
+            <span class="n">functions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">name</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">))</span>
+
+    <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+        <span class="n">functions</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">find_all_functions</span><span class="p">(</span><span class="n">child</span><span class="p">))</span>
+
+    <span class="k">return</span> <span class="n">functions</span>
+</code></pre></div>
+
+<h3 id="the-takeaway">The Takeaway</h3>
+<p>You have three tools:</p>
+<ol>
+<li><strong><code>.children</code></strong> - Your default. Use this.</li>
+<li><strong><code>.child_by_field_name()</code></strong> - When you want semantic parts</li>
+<li><strong><code>.walk()</code> + TreeCursor</strong> - Only when memory is tight</li>
+</ol>
+<p>Don't overthink it. Start with <code>.children</code> for everything. If you find yourself writing brittle code that breaks when the tree structure changes slightly, switch to field names. If you're analyzing 10,000-file codebases and running out of memory, then explore TreeCursor.</p>
+<h3 id="exercise-comparing-access-patterns">Exercise: Comparing Access Patterns</h3>
+<p>Parse this code:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">source</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">class DataProcessor:</span>
+<span class="s2">    def __init__(self, name):</span>
+<span class="s2">        self.name = name</span>
+
+<span class="s2">    def process(self, data):</span>
+<span class="s2">        return data.upper()</span>
+<span class="s2">&quot;&quot;&quot;</span>
+</code></pre></div>
+
+<p>Your challenge:</p>
+<ol>
+<li>Find the class name using <code>.children</code> and counting</li>
+<li>Find it again using <code>.child_by_field_name('name')</code></li>
+<li>Find all method names using recursive traversal with <code>.children</code></li>
+<li>(Optional) Implement the same search using TreeCursor</li>
+</ol>
+<p>Which approaches felt natural? Which felt fragile?</p>
+<hr />
+<h2 id="chapter-13-building-ast-analysis-tools">Chapter 13: Building AST Analysis Tools</h2>
+<p>Now let's build something useful. We'll create three practical tools, each teaching a different lesson about working with ASTs.</p>
+<h3 id="tool-1-structure-explorer">Tool 1: Structure Explorer</h3>
+<p>When you encounter a new language or unfamiliar code pattern, the first question is: <em>What does the tree structure look like?</em></p>
+<p>Let's improve our earlier <code>print_tree()</code> function. This time, we'll add depth limiting and show useful information:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">explore_structure</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">source_bytes</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">max_depth</span><span class="o">=</span><span class="mi">3</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Print tree structure with source code snippets&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">depth</span> <span class="o">&gt;</span> <span class="n">max_depth</span><span class="p">:</span>
+        <span class="k">return</span>
+
+    <span class="n">indent</span> <span class="o">=</span> <span class="s2">&quot;  &quot;</span> <span class="o">*</span> <span class="n">depth</span>
+
+    <span class="c1"># Show node type</span>
+    <span class="n">node_info</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">indent</span><span class="si">}{</span><span class="n">node</span><span class="o">.</span><span class="n">type</span><span class="si">}</span><span class="s2">&quot;</span>
+
+    <span class="c1"># For leaf nodes (no children), show the actual text</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+        <span class="n">text</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">&#39;</span><span class="se">\n</span><span class="s1">&#39;</span><span class="p">,</span> <span class="s1">&#39;</span><span class="se">\\</span><span class="s1">n&#39;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">30</span><span class="p">:</span>
+            <span class="n">text</span> <span class="o">=</span> <span class="n">text</span><span class="p">[:</span><span class="mi">27</span><span class="p">]</span> <span class="o">+</span> <span class="s2">&quot;...&quot;</span>
+        <span class="n">node_info</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">&quot; → &#39;</span><span class="si">{</span><span class="n">text</span><span class="si">}</span><span class="s2">&#39;&quot;</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="n">node_info</span><span class="p">)</span>
+
+    <span class="c1"># Recurse into children</span>
+    <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+        <span class="n">explore_structure</span><span class="p">(</span><span class="n">child</span><span class="p">,</span> <span class="n">source_bytes</span><span class="p">,</span> <span class="n">depth</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">max_depth</span><span class="p">)</span>
+
+<span class="c1"># Try it</span>
+<span class="n">source</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">def calculate_total(items):</span>
+<span class="s2">    total = sum(item.price for item in items)</span>
+<span class="s2">    return total</span>
+<span class="s2">&quot;&quot;&quot;</span>
+
+<span class="n">tree</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
+<span class="n">explore_structure</span><span class="p">(</span><span class="n">tree</span><span class="o">.</span><span class="n">root_node</span><span class="p">,</span> <span class="n">source</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Output:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="k">module</span>
+  <span class="n">function_definition</span>
+    <span class="n">def</span> → <span class="s">&#39;def&#39;</span>
+    <span class="n">identifier</span> → <span class="s">&#39;calculate_total&#39;</span>
+    <span class="n">parameters</span>
+      ( → <span class="s">&#39;(&#39;</span>
+      <span class="n">identifier</span> → <span class="s">&#39;items&#39;</span>
+      ) → <span class="s">&#39;)&#39;</span>
+    : → <span class="s">&#39;:&#39;</span>
+    <span class="nb">block</span>
+</code></pre></div>
+
+<p>This is your first tool. Before writing any analysis code, run this to understand what you're working with.</p>
+<h3 id="tool-2-finding-all-nodes-of-a-type">Tool 2: Finding All Nodes of a Type</h3>
+<p>Now let's build something more powerful: a function that finds every node of a given type. This is the foundation for countless analysis tools.</p>
+<p>We'll start with a straightforward recursive implementation:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">find_nodes_by_type</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">target_type</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Find all nodes matching a specific type&quot;&quot;&quot;</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="c1"># Check if current node matches</span>
+    <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="n">target_type</span><span class="p">:</span>
+        <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+
+    <span class="c1"># Search children</span>
+    <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+        <span class="n">results</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">find_nodes_by_type</span><span class="p">(</span><span class="n">child</span><span class="p">,</span> <span class="n">target_type</span><span class="p">))</span>
+
+    <span class="k">return</span> <span class="n">results</span>
+
+<span class="c1"># Example: Find all function calls</span>
+<span class="n">source</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">print(&quot;Starting&quot;)</span>
+<span class="s2">process_data(items)</span>
+<span class="s2">result = calculate(x, y)</span>
+<span class="s2">print(&quot;Done&quot;)</span>
+<span class="s2">&quot;&quot;&quot;</span>
+
+<span class="n">tree</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
+<span class="n">calls</span> <span class="o">=</span> <span class="n">find_nodes_by_type</span><span class="p">(</span><span class="n">tree</span><span class="o">.</span><span class="n">root_node</span><span class="p">,</span> <span class="s1">&#39;call&#39;</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">call</span> <span class="ow">in</span> <span class="n">calls</span><span class="p">:</span>
+    <span class="c1"># Get the function name (first child of call is usually the function)</span>
+    <span class="n">func</span> <span class="o">=</span> <span class="n">call</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Found call to: </span><span class="si">{</span><span class="n">func</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Output:</strong></p>
+<div class="codehilite"><pre><span></span><code>Found call to: print
+Found call to: process_data
+Found call to: calculate
+Found call to: print
+</code></pre></div>
+
+<p>This pattern—finding all nodes of a type—is incredibly versatile. Want to find all classes? All imports? All string literals? Same function, different <code>target_type</code>.</p>
+<h3 id="extracting-source-code-the-bytes-gotcha">Extracting Source Code: The Bytes Gotcha</h3>
+<p>Here's a subtle but important detail. Tree-sitter works with bytes, not strings. When you parse code, you must keep the original bytes:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">source_code</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;def test():</span><span class="se">\n</span><span class="s2">    return 42&quot;</span>  <span class="c1"># bytes</span>
+<span class="n">tree</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">source_code</span><span class="p">)</span>
+
+<span class="n">func</span> <span class="o">=</span> <span class="n">tree</span><span class="o">.</span><span class="n">root_node</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">func</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>  <span class="c1"># b&#39;def test():\n    return 42&#39; - still bytes</span>
+
+<span class="c1"># To get a string:</span>
+<span class="n">text_string</span> <span class="o">=</span> <span class="n">func</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">text_string</span><span class="p">)</span>  <span class="c1"># Now it&#39;s a proper string</span>
+</code></pre></div>
+
+<p>You'll also frequently need to extract source using byte positions:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># The original source bytes must be kept!</span>
+<span class="n">source</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;x = 5 + 3&quot;</span>
+<span class="n">tree</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
+
+<span class="n">node</span> <span class="o">=</span> <span class="n">tree</span><span class="o">.</span><span class="n">root_node</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># expression_statement</span>
+<span class="n">start</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">start_byte</span>
+<span class="n">end</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">end_byte</span>
+
+<span class="c1"># Extract from original source</span>
+<span class="n">extracted</span> <span class="o">=</span> <span class="n">source</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">]</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">extracted</span><span class="p">)</span>  <span class="c1"># &quot;x = 5 + 3&quot;</span>
+</code></pre></div>
+
+<p>Why does this matter? Because <code>.text</code> only works if the node came from a tree that still exists. If you're processing many files or building data to return later, you need to extract the text while you have both the node and the original source bytes.</p>
+<h3 id="tool-3-function-signature-extractor">Tool 3: Function Signature Extractor</h3>
+<p>Let's combine these ideas into something practical. We'll build a tool that extracts all function definitions with their signatures:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">extract_functions</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">source_bytes</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Extract all function definitions with their signatures&quot;&quot;&quot;</span>
+    <span class="n">functions</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;function_definition&#39;</span><span class="p">:</span>
+        <span class="c1"># Get function name</span>
+        <span class="n">name_node</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">child_by_field_name</span><span class="p">(</span><span class="s1">&#39;name&#39;</span><span class="p">)</span>
+        <span class="n">name</span> <span class="o">=</span> <span class="n">name_node</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">)</span> <span class="k">if</span> <span class="n">name_node</span> <span class="k">else</span> <span class="s1">&#39;&lt;unknown&gt;&#39;</span>
+
+        <span class="c1"># Get parameters</span>
+        <span class="n">params_node</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">child_by_field_name</span><span class="p">(</span><span class="s1">&#39;parameters&#39;</span><span class="p">)</span>
+        <span class="n">params</span> <span class="o">=</span> <span class="n">params_node</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">)</span> <span class="k">if</span> <span class="n">params_node</span> <span class="k">else</span> <span class="s1">&#39;()&#39;</span>
+
+        <span class="c1"># Get full signature (from def to :)</span>
+        <span class="n">signature_end</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">start_byte</span>
+        <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">child</span><span class="o">.</span><span class="n">text</span> <span class="o">==</span> <span class="sa">b</span><span class="s1">&#39;:&#39;</span><span class="p">:</span>
+                <span class="n">signature_end</span> <span class="o">=</span> <span class="n">child</span><span class="o">.</span><span class="n">end_byte</span>
+                <span class="k">break</span>
+
+        <span class="n">signature</span> <span class="o">=</span> <span class="n">source_bytes</span><span class="p">[</span><span class="n">node</span><span class="o">.</span><span class="n">start_byte</span><span class="p">:</span><span class="n">signature_end</span><span class="p">]</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">)</span>
+
+        <span class="n">functions</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+            <span class="s1">&#39;name&#39;</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
+            <span class="s1">&#39;parameters&#39;</span><span class="p">:</span> <span class="n">params</span><span class="p">,</span>
+            <span class="s1">&#39;signature&#39;</span><span class="p">:</span> <span class="n">signature</span><span class="p">,</span>
+            <span class="s1">&#39;start_line&#39;</span><span class="p">:</span> <span class="n">name_node</span><span class="o">.</span><span class="n">start_point</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">name_node</span> <span class="k">else</span> <span class="mi">0</span>
+        <span class="p">})</span>
+
+    <span class="c1"># Recurse into children</span>
+    <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+        <span class="n">functions</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">extract_functions</span><span class="p">(</span><span class="n">child</span><span class="p">,</span> <span class="n">source_bytes</span><span class="p">))</span>
+
+    <span class="k">return</span> <span class="n">functions</span>
+
+<span class="c1"># Test it</span>
+<span class="n">source</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">def greet(name):</span>
+<span class="s2">    return f&quot;Hello, </span><span class="si">{name}</span><span class="s2">&quot;</span>
+
+<span class="s2">def calculate_average(numbers):</span>
+<span class="s2">    return sum(numbers) / len(numbers)</span>
+
+<span class="s2">class Processor:</span>
+<span class="s2">    def process(self, data):</span>
+<span class="s2">        return data.upper()</span>
+<span class="s2">&quot;&quot;&quot;</span>
+
+<span class="n">tree</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
+<span class="n">functions</span> <span class="o">=</span> <span class="n">extract_functions</span><span class="p">(</span><span class="n">tree</span><span class="o">.</span><span class="n">root_node</span><span class="p">,</span> <span class="n">source</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">func</span> <span class="ow">in</span> <span class="n">functions</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Line </span><span class="si">{</span><span class="n">func</span><span class="p">[</span><span class="s1">&#39;start_line&#39;</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">func</span><span class="p">[</span><span class="s1">&#39;signature&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Output:</strong></p>
+<div class="codehilite"><pre><span></span><code>Line 1: def greet(name):
+Line 4: def calculate_average(numbers):
+Line 8: def process(self, data):
+</code></pre></div>
+
+<p>Notice how we're building structured data from the tree. This is the pattern for most AST analysis: traverse, extract information, return useful data structures.</p>
+<h3 id="exercise-build-a-function-documentation-extractor">Exercise: Build a Function Documentation Extractor</h3>
+<p>Here's your challenge: extend the function extractor to also capture docstrings.</p>
+<p>Hints:</p>
+<ol>
+<li>A function's body is accessed via <code>.child_by_field_name('body')</code></li>
+<li>A docstring is an <code>expression_statement</code> containing a <code>string</code></li>
+<li>It appears as the first statement in the body's block</li>
+</ol>
+<p>Your function should return something like:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+    <span class="s1">&#39;name&#39;</span><span class="p">:</span> <span class="s1">&#39;greet&#39;</span><span class="p">,</span>
+    <span class="s1">&#39;parameters&#39;</span><span class="p">:</span> <span class="s1">&#39;(name)&#39;</span><span class="p">,</span>
+    <span class="s1">&#39;docstring&#39;</span><span class="p">:</span> <span class="s1">&#39;&quot;&quot;&quot;Say hello to someone&quot;&quot;&quot;&#39;</span><span class="p">,</span>  <span class="c1"># or None if no docstring</span>
+    <span class="s1">&#39;signature&#39;</span><span class="p">:</span> <span class="s1">&#39;def greet(name):&#39;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Start by exploring the structure of a function with a docstring using our <code>explore_structure()</code> tool. Let the tree show you the path before you code it.</p>
+<hr />
+<h2 id="chapter-14-advanced-ast-patterns">Chapter 14: Advanced AST Patterns</h2>
+<p>We've built basic traversal tools. Now let's tackle the challenging problems that reveal the real power—and real difficulty—of AST analysis.</p>
+<h3 id="the-parent-problem">The Parent Problem</h3>
+<p>Here's something that might surprise you: tree-sitter nodes don't know their parents.</p>
+<div class="codehilite"><pre><span></span><code><span class="n">func_node</span> <span class="o">=</span> <span class="n">tree</span><span class="o">.</span><span class="n">root_node</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">func_node</span><span class="o">.</span><span class="n">parent</span><span class="p">)</span>  <span class="c1"># AttributeError: &#39;Node&#39; object has no attribute &#39;parent&#39;</span>
+</code></pre></div>
+
+<p>Why does this matter? Consider this question: "Is this variable assignment inside a function or at module level?" You can't answer without tracking context as you traverse.</p>
+<p>Let's solve this step by step. First, the naive approach that doesn't quite work:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">find_assignments</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Find assignments - but we lose context!&quot;&quot;&quot;</span>
+    <span class="n">assignments</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;assignment&#39;</span><span class="p">:</span>
+        <span class="n">left</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">var_name</span> <span class="o">=</span> <span class="n">left</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">)</span>
+        <span class="n">assignments</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">var_name</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+        <span class="n">assignments</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">find_assignments</span><span class="p">(</span><span class="n">child</span><span class="p">))</span>
+
+    <span class="k">return</span> <span class="n">assignments</span>
+</code></pre></div>
+
+<p>This finds assignments, but we don't know <em>where</em> they are. Let's fix that by tracking the parent path:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">find_assignments_with_context</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">parent_path</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Find assignments and track what scope they&#39;re in&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">parent_path</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">parent_path</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="n">assignments</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="c1"># Track what scope we&#39;re entering</span>
+    <span class="n">current_path</span> <span class="o">=</span> <span class="n">parent_path</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;function_definition&#39;</span><span class="p">:</span>
+        <span class="n">name_node</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">child_by_field_name</span><span class="p">(</span><span class="s1">&#39;name&#39;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">name_node</span><span class="p">:</span>
+            <span class="n">current_path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;function:</span><span class="si">{</span><span class="n">name_node</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">node</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;class_definition&#39;</span><span class="p">:</span>
+        <span class="n">name_node</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">child_by_field_name</span><span class="p">(</span><span class="s1">&#39;name&#39;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">name_node</span><span class="p">:</span>
+            <span class="n">current_path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;class:</span><span class="si">{</span><span class="n">name_node</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="c1"># Check for assignment</span>
+    <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;assignment&#39;</span><span class="p">:</span>
+        <span class="n">left</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">var_name</span> <span class="o">=</span> <span class="n">left</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">)</span>
+        <span class="n">scope</span> <span class="o">=</span> <span class="s1">&#39; &gt; &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">current_path</span><span class="p">)</span> <span class="k">if</span> <span class="n">current_path</span> <span class="k">else</span> <span class="s1">&#39;module&#39;</span>
+        <span class="n">assignments</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+            <span class="s1">&#39;variable&#39;</span><span class="p">:</span> <span class="n">var_name</span><span class="p">,</span>
+            <span class="s1">&#39;scope&#39;</span><span class="p">:</span> <span class="n">scope</span><span class="p">,</span>
+            <span class="s1">&#39;line&#39;</span><span class="p">:</span> <span class="n">node</span><span class="o">.</span><span class="n">start_point</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="p">})</span>
+
+    <span class="c1"># Recurse with updated context</span>
+    <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+        <span class="n">assignments</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span>
+            <span class="n">find_assignments_with_context</span><span class="p">(</span><span class="n">child</span><span class="p">,</span> <span class="n">current_path</span><span class="p">)</span>
+        <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">assignments</span>
+
+<span class="c1"># Test it</span>
+<span class="n">source</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">x = 10</span>
+
+<span class="s2">def process():</span>
+<span class="s2">    y = 20</span>
+
+<span class="s2">    def inner():</span>
+<span class="s2">        z = 30</span>
+<span class="s2">&quot;&quot;&quot;</span>
+
+<span class="n">tree</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
+<span class="n">assignments</span> <span class="o">=</span> <span class="n">find_assignments_with_context</span><span class="p">(</span><span class="n">tree</span><span class="o">.</span><span class="n">root_node</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">assign</span> <span class="ow">in</span> <span class="n">assignments</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Line </span><span class="si">{</span><span class="n">assign</span><span class="p">[</span><span class="s1">&#39;line&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">assign</span><span class="p">[</span><span class="s1">&#39;variable&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> in </span><span class="si">{</span><span class="n">assign</span><span class="p">[</span><span class="s1">&#39;scope&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Output:</strong></p>
+<div class="codehilite"><pre><span></span><code>Line 1: x in module
+Line 4: y in function:process
+Line 7: z in function:process &gt; function:inner
+</code></pre></div>
+
+<p>See the pattern? We maintain a <code>parent_path</code> list that we copy and extend as we descend into new scopes. This is how you track context in a tree without parent pointers.</p>
+<h3 id="scoped-search-finding-within-functions">Scoped Search: Finding Within Functions</h3>
+<p>Sometimes you don't want <em>all</em> nodes of a type—you want nodes within a specific scope. Let's build a function that finds all calls within a particular function:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">find_calls_in_function</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">function_name</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Find all function calls inside a specific function&quot;&quot;&quot;</span>
+
+    <span class="c1"># First, find the target function</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">find_function</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;function_definition&#39;</span><span class="p">:</span>
+            <span class="n">name_node</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">child_by_field_name</span><span class="p">(</span><span class="s1">&#39;name&#39;</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">name_node</span> <span class="ow">and</span> <span class="n">name_node</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">)</span> <span class="o">==</span> <span class="n">function_name</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">node</span>
+
+        <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="n">find_function</span><span class="p">(</span><span class="n">child</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">result</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">result</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
+    <span class="n">target_func</span> <span class="o">=</span> <span class="n">find_function</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">target_func</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[]</span>
+
+    <span class="c1"># Now find calls only within this function&#39;s body</span>
+    <span class="n">body</span> <span class="o">=</span> <span class="n">target_func</span><span class="o">.</span><span class="n">child_by_field_name</span><span class="p">(</span><span class="s1">&#39;body&#39;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">body</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[]</span>
+
+    <span class="n">calls</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">collect_calls</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;call&#39;</span><span class="p">:</span>
+            <span class="n">func</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">calls</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">func</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">))</span>
+
+        <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+            <span class="n">collect_calls</span><span class="p">(</span><span class="n">child</span><span class="p">)</span>
+
+    <span class="n">collect_calls</span><span class="p">(</span><span class="n">body</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">calls</span>
+
+<span class="c1"># Test it</span>
+<span class="n">source</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">def process_data(items):</span>
+<span class="s2">    filtered = filter_items(items)</span>
+<span class="s2">    cleaned = clean_data(filtered)</span>
+<span class="s2">    return save_result(cleaned)</span>
+
+<span class="s2">def other_function():</span>
+<span class="s2">    load_data()  # This shouldn&#39;t be found</span>
+<span class="s2">&quot;&quot;&quot;</span>
+
+<span class="n">tree</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
+<span class="n">calls</span> <span class="o">=</span> <span class="n">find_calls_in_function</span><span class="p">(</span><span class="n">tree</span><span class="o">.</span><span class="n">root_node</span><span class="p">,</span> <span class="s1">&#39;process_data&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Calls in process_data:&quot;</span><span class="p">,</span> <span class="n">calls</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Output:</strong></p>
+<div class="codehilite"><pre><span></span><code>Calls in process_data: [&#39;filter_items&#39;, &#39;clean_data&#39;, &#39;save_result&#39;]
+</code></pre></div>
+
+<p>This two-phase approach—first find the scope, then search within it—is a common pattern in AST analysis.</p>
+<h3 id="building-structured-data-the-import-analyzer">Building Structured Data: The Import Analyzer</h3>
+<p>Let's build something more ambitious: a tool that extracts all imports and organizes them by type:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">analyze_imports</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">source_bytes</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Extract and categorize all import statements&quot;&quot;&quot;</span>
+    <span class="n">imports</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s1">&#39;standard&#39;</span><span class="p">:</span> <span class="p">[],</span>  <span class="c1"># from import</span>
+        <span class="s1">&#39;simple&#39;</span><span class="p">:</span> <span class="p">[],</span>    <span class="c1"># import x</span>
+        <span class="s1">&#39;aliased&#39;</span><span class="p">:</span> <span class="p">[]</span>    <span class="c1"># import x as y</span>
+    <span class="p">}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">process_node</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;import_statement&#39;</span><span class="p">:</span>
+            <span class="c1"># Simple import: import os</span>
+            <span class="c1"># or: import os, sys</span>
+            <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">child</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;dotted_name&#39;</span><span class="p">:</span>
+                    <span class="n">imports</span><span class="p">[</span><span class="s1">&#39;simple&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">child</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">))</span>
+                <span class="k">elif</span> <span class="n">child</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;aliased_import&#39;</span><span class="p">:</span>
+                    <span class="c1"># import numpy as np</span>
+                    <span class="n">name</span> <span class="o">=</span> <span class="n">child</span><span class="o">.</span><span class="n">child_by_field_name</span><span class="p">(</span><span class="s1">&#39;name&#39;</span><span class="p">)</span>
+                    <span class="n">alias</span> <span class="o">=</span> <span class="n">child</span><span class="o">.</span><span class="n">child_by_field_name</span><span class="p">(</span><span class="s1">&#39;alias&#39;</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="n">name</span> <span class="ow">and</span> <span class="n">alias</span><span class="p">:</span>
+                        <span class="n">imports</span><span class="p">[</span><span class="s1">&#39;aliased&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+                            <span class="s1">&#39;module&#39;</span><span class="p">:</span> <span class="n">name</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">),</span>
+                            <span class="s1">&#39;alias&#39;</span><span class="p">:</span> <span class="n">alias</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">)</span>
+                        <span class="p">})</span>
+
+        <span class="k">elif</span> <span class="n">node</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;import_from_statement&#39;</span><span class="p">:</span>
+            <span class="c1"># from os import path</span>
+            <span class="c1"># from os.path import join, exists</span>
+            <span class="n">module_name</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="n">items</span> <span class="o">=</span> <span class="p">[]</span>
+
+            <span class="c1"># Find what we&#39;re importing from</span>
+            <span class="n">name_node</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">child_by_field_name</span><span class="p">(</span><span class="s1">&#39;module_name&#39;</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">name_node</span><span class="p">:</span>
+                <span class="n">module_name</span> <span class="o">=</span> <span class="n">name_node</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">)</span>
+
+            <span class="c1"># Find what we&#39;re importing</span>
+            <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">child</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;dotted_name&#39;</span><span class="p">:</span>
+                    <span class="n">items</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">child</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">))</span>
+                <span class="k">elif</span> <span class="n">child</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;aliased_import&#39;</span><span class="p">:</span>
+                    <span class="n">name</span> <span class="o">=</span> <span class="n">child</span><span class="o">.</span><span class="n">child_by_field_name</span><span class="p">(</span><span class="s1">&#39;name&#39;</span><span class="p">)</span>
+                    <span class="n">alias</span> <span class="o">=</span> <span class="n">child</span><span class="o">.</span><span class="n">child_by_field_name</span><span class="p">(</span><span class="s1">&#39;alias&#39;</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="n">name</span><span class="p">:</span>
+                        <span class="n">item_text</span> <span class="o">=</span> <span class="n">name</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">)</span>
+                        <span class="k">if</span> <span class="n">alias</span><span class="p">:</span>
+                            <span class="n">item_text</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">&quot; as </span><span class="si">{</span><span class="n">alias</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span>
+                        <span class="n">items</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">item_text</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">module_name</span><span class="p">:</span>
+                <span class="n">imports</span><span class="p">[</span><span class="s1">&#39;standard&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+                    <span class="s1">&#39;from&#39;</span><span class="p">:</span> <span class="n">module_name</span><span class="p">,</span>
+                    <span class="s1">&#39;items&#39;</span><span class="p">:</span> <span class="n">items</span>
+                <span class="p">})</span>
+
+        <span class="c1"># Recurse</span>
+        <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+            <span class="n">process_node</span><span class="p">(</span><span class="n">child</span><span class="p">)</span>
+
+    <span class="n">process_node</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">imports</span>
+
+<span class="c1"># Test it</span>
+<span class="n">source</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">import os</span>
+<span class="s2">import sys</span>
+<span class="s2">from pathlib import Path</span>
+<span class="s2">from collections import defaultdict, Counter</span>
+<span class="s2">import numpy as np</span>
+<span class="s2">from typing import List, Dict</span>
+<span class="s2">&quot;&quot;&quot;</span>
+
+<span class="n">tree</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">analyze_imports</span><span class="p">(</span><span class="n">tree</span><span class="o">.</span><span class="n">root_node</span><span class="p">,</span> <span class="n">source</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Simple imports:&quot;</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s1">&#39;simple&#39;</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;From imports:&quot;</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s1">&#39;standard&#39;</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Aliased imports:&quot;</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s1">&#39;aliased&#39;</span><span class="p">])</span>
+</code></pre></div>
+
+<p>Notice how we're building a data structure that's more useful than just a flat list of nodes. This is the goal of most AST work: transform tree structure into actionable information.</p>
+<h3 id="performance-when-to-stop-early">Performance: When to Stop Early</h3>
+<p>Sometimes you don't need to traverse the entire tree. If you're searching for one specific thing, stop when you find it:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">find_first_function</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Find the first function definition and stop&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;function_definition&#39;</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">node</span>  <span class="c1"># Found it! Stop searching.</span>
+
+    <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">find_first_function</span><span class="p">(</span><span class="n">child</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">result</span><span class="p">:</span>  <span class="c1"># If we found it in a child, bubble it up</span>
+            <span class="k">return</span> <span class="n">result</span>
+
+    <span class="k">return</span> <span class="kc">None</span>  <span class="c1"># Didn&#39;t find it in this subtree</span>
+</code></pre></div>
+
+<p>This early-exit pattern can dramatically speed up searches in large files.</p>
+<h3 id="exercise-build-a-code-complexity-analyzer">Exercise: Build a Code Complexity Analyzer</h3>
+<p>Here's a challenging but rewarding exercise. Build a function that calculates cyclomatic complexity—essentially, how many decision points exist in a function.</p>
+<p>Count these node types within each function:</p>
+<ul>
+<li><code>if_statement</code>: +1</li>
+<li><code>elif_clause</code>: +1</li>
+<li><code>for_statement</code>: +1</li>
+<li><code>while_statement</code>: +1</li>
+<li><code>except_clause</code>: +1</li>
+</ul>
+<p>Your output should look like:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+    <span class="s1">&#39;process_data&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;complexity&#39;</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span> <span class="s1">&#39;line&#39;</span><span class="p">:</span> <span class="mi">5</span><span class="p">},</span>
+    <span class="s1">&#39;simple_func&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;complexity&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;line&#39;</span><span class="p">:</span> <span class="mi">12</span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Steps to consider:</p>
+<ol>
+<li>Find all function definitions</li>
+<li>For each function, search its body for decision nodes</li>
+<li>Count them</li>
+<li>Return structured results</li>
+</ol>
+<p>This exercise combines everything: scoped search, context tracking, and building useful data from tree structure.</p>
+<hr />
+<p>The next chapter will pull back from the details and help you recognize which problems need which patterns. But first, try that complexity analyzer. Let the struggle of designing it teach you what questions to ask of an AST.</p>
+        </div>
+        <div class="footer">
+            Generated on 2025-11-11 12:27:34 | Made with ❤️ by GitHub Pages Generator
+        </div>
+    </div>
+    <script>
+        // Syntax highlighting for code blocks
+        document.addEventListener('DOMContentLoaded', (event) => {
+            // Highlight code blocks
+            document.querySelectorAll('pre code').forEach((block) => {
+                hljs.highlightElement(block);
+            });
+            
+            // Add copy buttons to code blocks
+            document.querySelectorAll('pre').forEach((pre) => {
+                const button = document.createElement('button');
+                button.className = 'copy-btn';
+                button.textContent = 'Copy';
+                
+                button.addEventListener('click', () => {
+                    const code = pre.querySelector('code').textContent;
+                    navigator.clipboard.writeText(code).then(() => {
+                        button.textContent = 'Copied!';
+                        button.classList.add('copied');
+                        setTimeout(() => {
+                            button.textContent = 'Copy';
+                            button.classList.remove('copied');
+                        }, 2000);
+                    }).catch(err => {
+                        console.error('Failed to copy:', err);
+                        button.textContent = 'Error';
+                        setTimeout(() => {
+                            button.textContent = 'Copy';
+                        }, 2000);
+                    });
+                });
+                
+                pre.appendChild(button);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>nested_traversal_part7</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-code: #0f172a;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+            --accent: #06b6d4;
+            --success: #10b981;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.7; 
+            color: var(--text-primary); 
+            background: var(--bg-main);
+        }
+        
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 20px; 
+        }
+        
+        .home-btn { 
+            position: fixed; 
+            top: 20px; 
+            right: 20px; 
+            background: var(--accent);
+            color: white; 
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            text-decoration: none; 
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(6, 182, 212, 0.4);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .home-btn:hover { 
+            background: #0891b2;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(6, 182, 212, 0.5);
+        }
+        
+        .breadcrumb { 
+            background: var(--bg-card);
+            padding: 12px 0; 
+            margin-bottom: 24px; 
+            font-size: 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        
+        .breadcrumb a { 
+            color: var(--accent);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        
+        .breadcrumb a:hover { 
+            color: var(--primary);
+            text-decoration: underline;
+        }
+        
+        .content { 
+            background: var(--bg-card);
+            padding: 3rem; 
+            border-radius: 16px; 
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+        }
+        
+        .file-list { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); 
+            gap: 1.5rem; 
+            margin: 2rem 0; 
+        }
+        
+        .file-item { 
+            padding: 1.5rem; 
+            border: 1px solid var(--border);
+            border-radius: 12px; 
+            background: var(--bg-main);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .file-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .file-item:hover { 
+            transform: translateY(-4px); 
+            box-shadow: 0 8px 30px rgba(99, 102, 241, 0.3);
+            border-color: var(--primary);
+        }
+        
+        .file-item:hover::before {
+            opacity: 1;
+        }
+        
+        .file-item a { 
+            color: var(--text-primary);
+            text-decoration: none; 
+            font-weight: 600; 
+            display: block;
+            font-size: 1.1rem;
+        }
+        
+        .file-item a:hover { 
+            color: var(--primary);
+        }
+        
+        .file-type { 
+            font-size: 13px; 
+            color: var(--text-secondary);
+            margin-top: 8px; 
+            font-weight: 500;
+        }
+        
+        /* Code Blocks */
+        pre { 
+            background: var(--bg-code);
+            padding: 1.5rem; 
+            border-radius: 12px; 
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            margin: 1.5rem 0;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+        
+        pre code { 
+            background: none;
+            padding: 0;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+        
+        /* Copy Button */
+        .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+            opacity: 0.7;
+            z-index: 10;
+        }
+        
+        .copy-btn:hover {
+            opacity: 1;
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+        
+        .copy-btn.copied {
+            background: var(--success);
+        }
+        
+        pre:hover .copy-btn {
+            opacity: 1;
+        }
+        
+        /* Inline Code */
+        code { 
+            background: var(--bg-code);
+            color: #8b5cf6;
+            padding: 3px 8px; 
+            border-radius: 6px; 
+            font-size: 1.1em;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            border: 1px solid var(--border);
+        }
+        
+        /* Headings */
+        h1, h2, h3, h4, h5, h6 { 
+            color: var(--text-primary);
+            margin: 2rem 0 1rem 0;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        
+        h1 { 
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 12px;
+            margin-bottom: 1.5rem;
+        }
+        
+        h2 { 
+            font-size: 2rem;
+            color: var(--primary);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 8px;
+        }
+        
+        h3 { 
+            font-size: 1.5rem;
+            color: var(--accent);
+        }
+        
+        /* Links */
+        a { 
+            color: var(--accent);
+            transition: color 0.2s;
+        }
+        
+        a:hover { 
+            color: var(--primary);
+        }
+        
+        /* Paragraphs */
+        p {
+            margin: 1rem 0;
+            color: var(--text-secondary);
+        }
+        
+        /* Lists */
+        ul, ol {
+            margin: 1rem 0;
+            padding-left: 2rem;
+            color: var(--text-secondary);
+        }
+        
+        li {
+            margin: 0.5rem 0;
+        }
+        
+        /* Tables */
+        table { 
+            border-collapse: collapse;
+            width: 100%;
+            margin: 1.5rem 0;
+            background: var(--bg-main);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        th, td { 
+            border: 1px solid var(--border);
+            padding: 12px 16px;
+            text-align: left;
+        }
+        
+        th { 
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background: var(--bg-card);
+        }
+        
+        /* Blockquotes */
+        blockquote {
+            border-left: 4px solid var(--primary);
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            background: var(--bg-main);
+            border-radius: 0 8px 8px 0;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+        
+        /* Horizontal Rule */
+        hr {
+            border: none;
+            border-top: 2px solid var(--border);
+            margin: 2rem 0;
+        }
+        
+        .footer { 
+            text-align: center; 
+            padding: 2rem; 
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border);
+            margin-top: 3rem; 
+            font-size: 14px;
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 12px;
+            height: 12px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--bg-main);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 6px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+        
+        @media (max-width: 768px) {
+            .container { padding: 10px; }
+            .file-list { grid-template-columns: 1fr; }
+            .content { padding: 1.5rem; }
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <a href="./index.html" class="home-btn">🏠</a>
+    <div class="container">
+        <div class="breadcrumb">
+            <div style="padding: 0 20px;">
+                <a href="./index.html">🏠 Home</a>
+            </div>
+        </div>
+        <div class="content">
+            <h1 id="part-vii-real-world-applications">Part VII: Real-World Applications</h1>
+<hr />
+<h2 id="chapter-19-case-study-log-file-analyzer">Chapter 19: Case Study - Log File Analyzer</h2>
+<h3 id="the-problem-understanding-server-behavior">The Problem: Understanding Server Behavior</h3>
+<p>You've been asked to analyze log files from a web application. Each log entry is JSON, but the structure varies by event type. Some events are nested several levels deep. You need to:</p>
+<ul>
+<li>Find all error events across any log level</li>
+<li>Extract user IDs regardless of where they appear</li>
+<li>Calculate response times, which might be in different formats</li>
+<li>Identify patterns in failed authentication attempts</li>
+</ul>
+<p>Here's a sample log entry:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+    <span class="s2">&quot;timestamp&quot;</span><span class="p">:</span> <span class="s2">&quot;2025-11-10T14:23:11Z&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;level&quot;</span><span class="p">:</span> <span class="s2">&quot;error&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;service&quot;</span><span class="p">:</span> <span class="s2">&quot;api-gateway&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;event&quot;</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="s2">&quot;request_failed&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;details&quot;</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">&quot;user&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="s2">&quot;user_123&quot;</span><span class="p">,</span> <span class="s2">&quot;session&quot;</span><span class="p">:</span> <span class="s2">&quot;abc&quot;</span><span class="p">},</span>
+            <span class="s2">&quot;request&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;path&quot;</span><span class="p">:</span> <span class="s2">&quot;/api/data&quot;</span><span class="p">,</span> <span class="s2">&quot;method&quot;</span><span class="p">:</span> <span class="s2">&quot;GET&quot;</span><span class="p">},</span>
+            <span class="s2">&quot;error&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;code&quot;</span><span class="p">:</span> <span class="mi">500</span><span class="p">,</span> <span class="s2">&quot;message&quot;</span><span class="p">:</span> <span class="s2">&quot;Database timeout&quot;</span><span class="p">}</span>
+        <span class="p">},</span>
+        <span class="s2">&quot;metadata&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;retry_count&quot;</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">&quot;duration_ms&quot;</span><span class="p">:</span> <span class="mi">5000</span><span class="p">}</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>But you've also seen entries like this:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+    <span class="s2">&quot;timestamp&quot;</span><span class="p">:</span> <span class="s2">&quot;2025-11-10T14:25:03Z&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;level&quot;</span><span class="p">:</span> <span class="s2">&quot;info&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;auth&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;user_id&quot;</span><span class="p">:</span> <span class="s2">&quot;user_456&quot;</span><span class="p">,</span> <span class="s2">&quot;result&quot;</span><span class="p">:</span> <span class="s2">&quot;success&quot;</span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="first-steps-explore-before-you-code">First Steps: Explore Before You Code</h3>
+<p>Let's follow <strong>Rule #2: The Path to Wisdom</strong> and start with the obvious approach before seeking elegance.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+
+<span class="c1"># Load one entry and explore it</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s1">&#39;sample.log&#39;</span><span class="p">,</span> <span class="s1">&#39;r&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">entry</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">readline</span><span class="p">())</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">entry</span><span class="p">))</span>  <span class="c1"># dict</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">entry</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>  <span class="c1"># See what&#39;s at the top level</span>
+
+<span class="c1"># Try accessing what we know</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">entry</span><span class="p">[</span><span class="s1">&#39;level&#39;</span><span class="p">])</span>  <span class="c1"># Works</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">entry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;event&#39;</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;details&#39;</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;user&#39;</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;id&#39;</span><span class="p">))</span>
+<span class="c1"># This works, but is fragile and hard to read</span>
+</code></pre></div>
+
+<p>The problem reveals itself: <strong>we don't know where user IDs live in advance</strong>. This is a <em>search problem</em>, not a <em>navigation problem</em>.</p>
+<h3 id="the-simple-path-recursive-search">The Simple Path: Recursive Search</h3>
+<p>Let's build a function that finds all occurrences of a key, no matter how deeply nested:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">find_all_values</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">target_key</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Find all values for a key in nested structure.&quot;&quot;&quot;</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="c1"># What type are we looking at?</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="c1"># Check each key-value pair</span>
+        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">key</span> <span class="o">==</span> <span class="n">target_key</span><span class="p">:</span>
+                <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+            <span class="c1"># Recurse into the value</span>
+            <span class="n">results</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">find_all_values</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">target_key</span><span class="p">))</span>
+
+    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+        <span class="c1"># Check each item in list</span>
+        <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+            <span class="n">results</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">find_all_values</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">target_key</span><span class="p">))</span>
+
+    <span class="c1"># Base case: primitive types, just return empty list</span>
+    <span class="k">return</span> <span class="n">results</span>
+
+<span class="c1"># Test it</span>
+<span class="n">user_ids</span> <span class="o">=</span> <span class="n">find_all_values</span><span class="p">(</span><span class="n">entry</span><span class="p">,</span> <span class="s1">&#39;user_id&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Found user IDs: </span><span class="si">{</span><span class="n">user_ids</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="c1"># Also find &#39;id&#39; keys (might catch user.id)</span>
+<span class="n">ids</span> <span class="o">=</span> <span class="n">find_all_values</span><span class="p">(</span><span class="n">entry</span><span class="p">,</span> <span class="s1">&#39;id&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Found IDs: </span><span class="si">{</span><span class="n">ids</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>The Living Code moment:</strong> Notice how we handle three types? Let's pause and make this clearer:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">find_all_values</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">target_key</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Find all values for a key in nested structure.</span>
+
+<span class="sd">    Handles dicts, lists, and primitives gracefully.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">key</span> <span class="o">==</span> <span class="n">target_key</span><span class="p">:</span>
+                <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+            <span class="c1"># Always recurse - value might contain more matches</span>
+            <span class="n">results</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">find_all_values</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">target_key</span><span class="p">))</span>
+
+    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+            <span class="n">results</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">find_all_values</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">target_key</span><span class="p">))</span>
+
+    <span class="c1"># If it&#39;s neither dict nor list, we&#39;re done (base case)</span>
+    <span class="k">return</span> <span class="n">results</span>
+</code></pre></div>
+
+<h3 id="applying-it-processing-all-logs">Applying It: Processing All Logs</h3>
+<p>Now let's apply <strong>Rule #5: The Gentle Ascent</strong>. We'll build this incrementally.</p>
+<p><strong>Step 1: Read and parse logs</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">load_logs</span><span class="p">(</span><span class="n">filename</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Load log entries from a JSONL file.&quot;&quot;&quot;</span>
+    <span class="n">entries</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s1">&#39;r&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">f</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">entries</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">line</span><span class="p">))</span>
+            <span class="k">except</span> <span class="n">json</span><span class="o">.</span><span class="n">JSONDecodeError</span><span class="p">:</span>
+                <span class="c1"># Skip malformed lines</span>
+                <span class="k">continue</span>
+    <span class="k">return</span> <span class="n">entries</span>
+
+<span class="n">logs</span> <span class="o">=</span> <span class="n">load_logs</span><span class="p">(</span><span class="s1">&#39;server.log&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Loaded </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">logs</span><span class="p">)</span><span class="si">}</span><span class="s2"> entries&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Run this. See it work. Feel good about it.</p>
+<p><strong>Step 2: Extract user activity</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">extract_user_activity</span><span class="p">(</span><span class="n">logs</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Find all user-related events.&quot;&quot;&quot;</span>
+    <span class="n">user_events</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">logs</span><span class="p">:</span>
+        <span class="c1"># Find user IDs - they might be under &#39;user_id&#39; or nested in &#39;user&#39;</span>
+        <span class="n">user_ids</span> <span class="o">=</span> <span class="n">find_all_values</span><span class="p">(</span><span class="n">entry</span><span class="p">,</span> <span class="s1">&#39;user_id&#39;</span><span class="p">)</span>
+
+        <span class="c1"># Also check for &#39;id&#39; keys inside &#39;user&#39; objects</span>
+        <span class="n">user_objects</span> <span class="o">=</span> <span class="n">find_all_values</span><span class="p">(</span><span class="n">entry</span><span class="p">,</span> <span class="s1">&#39;user&#39;</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">user_obj</span> <span class="ow">in</span> <span class="n">user_objects</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">user_obj</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="s1">&#39;id&#39;</span> <span class="ow">in</span> <span class="n">user_obj</span><span class="p">:</span>
+                <span class="n">user_ids</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">user_obj</span><span class="p">[</span><span class="s1">&#39;id&#39;</span><span class="p">])</span>
+
+        <span class="k">if</span> <span class="n">user_ids</span><span class="p">:</span>
+            <span class="n">user_events</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+                <span class="s1">&#39;timestamp&#39;</span><span class="p">:</span> <span class="n">entry</span><span class="p">[</span><span class="s1">&#39;timestamp&#39;</span><span class="p">],</span>
+                <span class="s1">&#39;user_ids&#39;</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">user_ids</span><span class="p">)),</span>  <span class="c1"># Deduplicate</span>
+                <span class="s1">&#39;level&#39;</span><span class="p">:</span> <span class="n">entry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;level&#39;</span><span class="p">,</span> <span class="s1">&#39;unknown&#39;</span><span class="p">),</span>
+                <span class="s1">&#39;entry&#39;</span><span class="p">:</span> <span class="n">entry</span>
+            <span class="p">})</span>
+
+    <span class="k">return</span> <span class="n">user_events</span>
+
+<span class="n">user_activity</span> <span class="o">=</span> <span class="n">extract_user_activity</span><span class="p">(</span><span class="n">logs</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Found </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">user_activity</span><span class="p">)</span><span class="si">}</span><span class="s2"> user-related events&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Step 3: Find error patterns</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">find_errors</span><span class="p">(</span><span class="n">logs</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Extract all error events with context.&quot;&quot;&quot;</span>
+    <span class="n">errors</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">logs</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">entry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;level&#39;</span><span class="p">)</span> <span class="o">==</span> <span class="s1">&#39;error&#39;</span><span class="p">:</span>
+            <span class="c1"># Extract error details</span>
+            <span class="n">error_messages</span> <span class="o">=</span> <span class="n">find_all_values</span><span class="p">(</span><span class="n">entry</span><span class="p">,</span> <span class="s1">&#39;message&#39;</span><span class="p">)</span>
+            <span class="n">error_codes</span> <span class="o">=</span> <span class="n">find_all_values</span><span class="p">(</span><span class="n">entry</span><span class="p">,</span> <span class="s1">&#39;code&#39;</span><span class="p">)</span>
+
+            <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+                <span class="s1">&#39;timestamp&#39;</span><span class="p">:</span> <span class="n">entry</span><span class="p">[</span><span class="s1">&#39;timestamp&#39;</span><span class="p">],</span>
+                <span class="s1">&#39;messages&#39;</span><span class="p">:</span> <span class="n">error_messages</span><span class="p">,</span>
+                <span class="s1">&#39;codes&#39;</span><span class="p">:</span> <span class="n">error_codes</span><span class="p">,</span>
+                <span class="s1">&#39;full_entry&#39;</span><span class="p">:</span> <span class="n">entry</span>
+            <span class="p">})</span>
+
+    <span class="k">return</span> <span class="n">errors</span>
+
+<span class="n">errors</span> <span class="o">=</span> <span class="n">find_errors</span><span class="p">(</span><span class="n">logs</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Found </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">errors</span><span class="p">)</span><span class="si">}</span><span class="s2"> errors&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="the-more-elegant-path">The More Elegant Path</h3>
+<p>Following <strong>Rule #2</strong> again, let's look at what we've learned and improve it. Our current approach has repetition. Let's create a more flexible tool:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">extract_fields</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">field_spec</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Extract multiple fields from nested data.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        data: Nested dict/list structure</span>
+<span class="sd">        field_spec: Dict mapping field names to extraction paths</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Dict with extracted values</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="p">{}</span>
+
+    <span class="k">for</span> <span class="n">field_name</span><span class="p">,</span> <span class="n">key_to_find</span> <span class="ow">in</span> <span class="n">field_spec</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="n">find_all_values</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">key_to_find</span><span class="p">)</span>
+        <span class="c1"># Take first value if we only expect one</span>
+        <span class="n">result</span><span class="p">[</span><span class="n">field_name</span><span class="p">]</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">values</span>
+
+    <span class="k">return</span> <span class="n">result</span>
+
+<span class="c1"># Now our extraction is cleaner</span>
+<span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">logs</span><span class="p">[:</span><span class="mi">5</span><span class="p">]:</span>  <span class="c1"># Test on first 5</span>
+    <span class="n">fields</span> <span class="o">=</span> <span class="n">extract_fields</span><span class="p">(</span><span class="n">entry</span><span class="p">,</span> <span class="p">{</span>
+        <span class="s1">&#39;user_id&#39;</span><span class="p">:</span> <span class="s1">&#39;user_id&#39;</span><span class="p">,</span>
+        <span class="s1">&#39;error_code&#39;</span><span class="p">:</span> <span class="s1">&#39;code&#39;</span><span class="p">,</span>
+        <span class="s1">&#39;duration&#39;</span><span class="p">:</span> <span class="s1">&#39;duration_ms&#39;</span>
+    <span class="p">})</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">fields</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Why is this better?</strong> We can now declare <em>what</em> we want without repeating <em>how</em> to get it.</p>
+<h3 id="handling-the-messy-reality">Handling the Messy Reality</h3>
+<p>Let's apply <strong>Rule #4: The Virtuous Flaw</strong>. Our code works on clean data, but what about this?</p>
+<div class="codehilite"><pre><span></span><code><span class="n">broken_entry</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;timestamp&quot;</span><span class="p">:</span> <span class="s2">&quot;2025-11-10T14:30:00Z&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;level&quot;</span><span class="p">:</span> <span class="s2">&quot;error&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;event&quot;</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">&quot;details&quot;</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">&quot;user&quot;</span><span class="p">:</span> <span class="s2">&quot;user_789&quot;</span><span class="p">,</span>  <span class="c1"># Not a dict! Just a string</span>
+            <span class="s2">&quot;error&quot;</span><span class="p">:</span> <span class="kc">None</span>  <span class="c1"># Missing error details</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Run our extractor on this. Watch it work, but return unexpected results. Now let's write a test:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">test_handles_irregular_structure</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Ensure we handle non-dict user fields.&quot;&quot;&quot;</span>
+    <span class="n">entry</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">&quot;event&quot;</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">&quot;details&quot;</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s2">&quot;user&quot;</span><span class="p">:</span> <span class="s2">&quot;user_789&quot;</span><span class="p">,</span>  <span class="c1"># String, not dict</span>
+            <span class="p">}</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+
+    <span class="c1"># This shouldn&#39;t crash</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">find_all_values</span><span class="p">(</span><span class="n">entry</span><span class="p">,</span> <span class="s1">&#39;user&#39;</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">result</span> <span class="o">==</span> <span class="p">[</span><span class="s2">&quot;user_789&quot;</span><span class="p">]</span>
+
+    <span class="c1"># And we shouldn&#39;t find &#39;id&#39; since there&#39;s no dict</span>
+    <span class="n">ids</span> <span class="o">=</span> <span class="n">find_all_values</span><span class="p">(</span><span class="n">entry</span><span class="p">,</span> <span class="s1">&#39;id&#39;</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">ids</span> <span class="o">==</span> <span class="p">[]</span>
+
+<span class="n">test_handles_irregular_structure</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;✓ Test passed&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Good! Our recursive function already handles this because we only recurse into dicts and lists.</p>
+<h3 id="the-complete-analyzer">The Complete Analyzer</h3>
+<p>Now let's put it together with <strong>Rule #5: The Gentle Ascent</strong> in mind:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">LogAnalyzer</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Analyze structured log files.&quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">log_file</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_load_logs</span><span class="p">(</span><span class="n">log_file</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_load_logs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Load and parse log entries.&quot;&quot;&quot;</span>
+        <span class="n">entries</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s1">&#39;r&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="n">entries</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">line</span><span class="p">))</span>
+                <span class="k">except</span> <span class="n">json</span><span class="o">.</span><span class="n">JSONDecodeError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Warning: Skipped malformed line </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">entries</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">find_field_values</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">field_name</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Find all occurrences of a field across all logs.&quot;&quot;&quot;</span>
+        <span class="n">all_values</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">logs</span><span class="p">:</span>
+            <span class="n">values</span> <span class="o">=</span> <span class="n">find_all_values</span><span class="p">(</span><span class="n">entry</span><span class="p">,</span> <span class="n">field_name</span><span class="p">)</span>
+            <span class="n">all_values</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">all_values</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">filter_by_level</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">level</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Return all entries with specified log level.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">e</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">logs</span> <span class="k">if</span> <span class="n">e</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;level&#39;</span><span class="p">)</span> <span class="o">==</span> <span class="n">level</span><span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">user_error_summary</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Summarize errors by user.&quot;&quot;&quot;</span>
+        <span class="n">errors</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">filter_by_level</span><span class="p">(</span><span class="s1">&#39;error&#39;</span><span class="p">)</span>
+        <span class="n">summary</span> <span class="o">=</span> <span class="p">{}</span>
+
+        <span class="k">for</span> <span class="n">error</span> <span class="ow">in</span> <span class="n">errors</span><span class="p">:</span>
+            <span class="n">user_ids</span> <span class="o">=</span> <span class="n">find_all_values</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="s1">&#39;user_id&#39;</span><span class="p">)</span>
+            <span class="c1"># Also check nested user objects</span>
+            <span class="k">for</span> <span class="n">user_obj</span> <span class="ow">in</span> <span class="n">find_all_values</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="s1">&#39;user&#39;</span><span class="p">):</span>
+                <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">user_obj</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="s1">&#39;id&#39;</span> <span class="ow">in</span> <span class="n">user_obj</span><span class="p">:</span>
+                    <span class="n">user_ids</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">user_obj</span><span class="p">[</span><span class="s1">&#39;id&#39;</span><span class="p">])</span>
+
+            <span class="k">for</span> <span class="n">user_id</span> <span class="ow">in</span> <span class="n">user_ids</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">user_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">summary</span><span class="p">:</span>
+                    <span class="n">summary</span><span class="p">[</span><span class="n">user_id</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;count&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;errors&#39;</span><span class="p">:</span> <span class="p">[]}</span>
+                <span class="n">summary</span><span class="p">[</span><span class="n">user_id</span><span class="p">][</span><span class="s1">&#39;count&#39;</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="n">summary</span><span class="p">[</span><span class="n">user_id</span><span class="p">][</span><span class="s1">&#39;errors&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">summary</span>
+
+<span class="c1"># Use it</span>
+<span class="n">analyzer</span> <span class="o">=</span> <span class="n">LogAnalyzer</span><span class="p">(</span><span class="s1">&#39;server.log&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Analyzed </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">analyzer</span><span class="o">.</span><span class="n">logs</span><span class="p">)</span><span class="si">}</span><span class="s2"> log entries&quot;</span><span class="p">)</span>
+
+<span class="c1"># Find all errors</span>
+<span class="n">errors</span> <span class="o">=</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">filter_by_level</span><span class="p">(</span><span class="s1">&#39;error&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Found </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">errors</span><span class="p">)</span><span class="si">}</span><span class="s2"> errors&quot;</span><span class="p">)</span>
+
+<span class="c1"># Which users experienced errors?</span>
+<span class="n">user_errors</span> <span class="o">=</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">user_error_summary</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">user_id</span><span class="p">,</span> <span class="n">data</span> <span class="ow">in</span> <span class="n">user_errors</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;User </span><span class="si">{</span><span class="n">user_id</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">data</span><span class="p">[</span><span class="s1">&#39;count&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> errors&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="optimization-journey">Optimization Journey</h3>
+<p>Our initial version loads all logs into memory. For large files, this won't work. Let's improve it using <strong>Rule #3: The Living Code</strong>:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">analyze_logs_streaming</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">target_field</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Analyze logs without loading all into memory.&quot;&quot;&quot;</span>
+    <span class="n">field_counts</span> <span class="o">=</span> <span class="p">{}</span>
+
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s1">&#39;r&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">f</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">entry</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+                <span class="n">values</span> <span class="o">=</span> <span class="n">find_all_values</span><span class="p">(</span><span class="n">entry</span><span class="p">,</span> <span class="n">target_field</span><span class="p">)</span>
+
+                <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">values</span><span class="p">:</span>
+                    <span class="n">field_counts</span><span class="p">[</span><span class="n">value</span><span class="p">]</span> <span class="o">=</span> <span class="n">field_counts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+
+            <span class="k">except</span> <span class="n">json</span><span class="o">.</span><span class="n">JSONDecodeError</span><span class="p">:</span>
+                <span class="k">continue</span>
+
+    <span class="k">return</span> <span class="n">field_counts</span>
+
+<span class="c1"># This processes logs one at a time</span>
+<span class="n">user_counts</span> <span class="o">=</span> <span class="n">analyze_logs_streaming</span><span class="p">(</span><span class="s1">&#39;large_server.log&#39;</span><span class="p">,</span> <span class="s1">&#39;user_id&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Found </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">user_counts</span><span class="p">)</span><span class="si">}</span><span class="s2"> unique users&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Why is this better?</strong> It uses constant memory regardless of file size. Trade-off: we can only do one analysis pass at a time.</p>
+<h3 id="lessons-learned">Lessons Learned</h3>
+<ol>
+<li><strong>Exploration first</strong>: We spent time understanding the data structure before writing complex code</li>
+<li><strong>Simple, then elegant</strong>: The recursive <code>find_all_values</code> function solved our core problem cleanly</li>
+<li><strong>Test the edges</strong>: Irregular data revealed assumptions we didn't know we had</li>
+<li><strong>Incremental building</strong>: Each step produced a working tool we could verify</li>
+<li><strong>Optimization when needed</strong>: We started with the clear approach, then optimized for real constraints</li>
+</ol>
+<h3 id="your-turn-extend-it">Your Turn: Extend It</h3>
+<p>Try these extensions:</p>
+<ol>
+<li>Add a method to find events within a time range</li>
+<li>Track which paths through the nested structure actually contained values</li>
+<li>Build a report showing the most common error types</li>
+<li>Handle compressed log files (<code>.gz</code>)</li>
+</ol>
+<hr />
+<h2 id="chapter-20-case-study-documentation-generator">Chapter 20: Case Study - Documentation Generator</h2>
+<h3 id="the-problem-auto-document-python-code">The Problem: Auto-Document Python Code</h3>
+<p>Your team writes Python libraries but documentation lags behind code changes. You need to:</p>
+<ul>
+<li>Extract all function definitions with their signatures</li>
+<li>Find docstrings and parameter descriptions</li>
+<li>Identify which functions are public (no leading underscore)</li>
+<li>Generate Markdown documentation automatically</li>
+</ul>
+<p>Here's sample code to document:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">calculate_score</span><span class="p">(</span><span class="n">player_data</span><span class="p">,</span> <span class="n">bonus_multiplier</span><span class="o">=</span><span class="mf">1.0</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Calculate final score with bonuses.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        player_data: Dict with &#39;base_score&#39; and &#39;achievements&#39;</span>
+<span class="sd">        bonus_multiplier: Multiplier for bonus points</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Final score as integer</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">base</span> <span class="o">=</span> <span class="n">player_data</span><span class="p">[</span><span class="s1">&#39;base_score&#39;</span><span class="p">]</span>
+    <span class="n">bonus</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">player_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;achievements&#39;</span><span class="p">,</span> <span class="p">[]))</span> <span class="o">*</span> <span class="mi">100</span>
+    <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">base</span> <span class="o">+</span> <span class="n">bonus</span> <span class="o">*</span> <span class="n">bonus_multiplier</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_internal_helper</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Internal function - not for public use.&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="n">value</span> <span class="o">*</span> <span class="mi">2</span>
+</code></pre></div>
+
+<h3 id="exploration-understanding-ast-structure">Exploration: Understanding AST Structure</h3>
+<p>Following our principles, let's explore before building:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">tree_sitter_python</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tspython</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tree_sitter</span><span class="w"> </span><span class="kn">import</span> <span class="n">Language</span><span class="p">,</span> <span class="n">Parser</span>
+
+<span class="c1"># Set up parser</span>
+<span class="n">PY_LANGUAGE</span> <span class="o">=</span> <span class="n">Language</span><span class="p">(</span><span class="n">tspython</span><span class="o">.</span><span class="n">language</span><span class="p">())</span>
+<span class="n">parser</span> <span class="o">=</span> <span class="n">Parser</span><span class="p">(</span><span class="n">PY_LANGUAGE</span><span class="p">)</span>
+
+<span class="c1"># Parse sample code</span>
+<span class="n">source_code</span> <span class="o">=</span> <span class="sa">b</span><span class="s1">&#39;&#39;&#39;</span>
+<span class="s1">def calculate_score(player_data, bonus_multiplier=1.0):</span>
+<span class="s1">    &quot;&quot;&quot;Calculate final score with bonuses.&quot;&quot;&quot;</span>
+<span class="s1">    return player_data[&#39;base_score&#39;]</span>
+<span class="s1">&#39;&#39;&#39;</span>
+
+<span class="n">tree</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">source_code</span><span class="p">)</span>
+<span class="n">root</span> <span class="o">=</span> <span class="n">tree</span><span class="o">.</span><span class="n">root_node</span>
+
+<span class="c1"># What&#39;s at the root?</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Root type: </span><span class="si">{</span><span class="n">root</span><span class="o">.</span><span class="n">type</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Number of children: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">root</span><span class="o">.</span><span class="n">children</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="c1"># Look at the first child</span>
+<span class="k">if</span> <span class="n">root</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+    <span class="n">first_child</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">First child type: </span><span class="si">{</span><span class="n">first_child</span><span class="o">.</span><span class="n">type</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;First child has </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">first_child</span><span class="o">.</span><span class="n">children</span><span class="p">)</span><span class="si">}</span><span class="s2"> children&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Output shows us:</p>
+<div class="codehilite"><pre><span></span><code><span class="nx">Root</span><span class="w"> </span><span class="k">type</span><span class="p">:</span><span class="w"> </span><span class="nx">module</span>
+<span class="nx">Number</span><span class="w"> </span><span class="nx">of</span><span class="w"> </span><span class="nx">children</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span>
+
+<span class="nx">First</span><span class="w"> </span><span class="nx">child</span><span class="w"> </span><span class="k">type</span><span class="p">:</span><span class="w"> </span><span class="nx">function_definition</span>
+<span class="nx">First</span><span class="w"> </span><span class="nx">child</span><span class="w"> </span><span class="nx">has</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="nx">children</span>
+</code></pre></div>
+
+<p>Let's dig deeper into that function definition:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">func_node</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">child</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">func_node</span><span class="o">.</span><span class="n">children</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">child</span><span class="o">.</span><span class="n">type</span><span class="si">:</span><span class="s2">20</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">source_code</span><span class="p">[</span><span class="n">child</span><span class="o">.</span><span class="n">start_byte</span><span class="p">:</span><span class="n">child</span><span class="o">.</span><span class="n">end_byte</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>This reveals the structure:</p>
+<div class="codehilite"><pre><span></span><code><span class="mi">0</span><span class="o">:</span><span class="w"> </span><span class="n">def</span><span class="w">                  </span><span class="o">|</span><span class="w"> </span><span class="n">b</span><span class="s1">&#39;def&#39;</span>
+<span class="mi">1</span><span class="o">:</span><span class="w"> </span><span class="n">identifier</span><span class="w">           </span><span class="o">|</span><span class="w"> </span><span class="n">b</span><span class="s1">&#39;calculate_score&#39;</span>
+<span class="mi">2</span><span class="o">:</span><span class="w"> </span><span class="n">parameters</span><span class="w">           </span><span class="o">|</span><span class="w"> </span><span class="n">b</span><span class="s1">&#39;(player_data, bonus_multiplier=1.0)&#39;</span>
+<span class="mi">3</span><span class="o">:</span><span class="w"> </span><span class="o">:</span><span class="w">                    </span><span class="o">|</span><span class="w"> </span><span class="n">b</span><span class="s1">&#39;:&#39;</span>
+<span class="mi">4</span><span class="o">:</span><span class="w"> </span><span class="n">block</span><span class="w">                </span><span class="o">|</span><span class="w"> </span><span class="n">b</span><span class="s1">&#39;&quot;&quot;&quot; ... return ...&#39;</span>
+</code></pre></div>
+
+<p><strong>Key insight</strong>: Function parts are predictable children. We can use direct access!</p>
+<h3 id="the-simple-path-direct-extraction">The Simple Path: Direct Extraction</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">extract_function_info</span><span class="p">(</span><span class="n">func_node</span><span class="p">,</span> <span class="n">source</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Extract info from a function_definition node.&quot;&quot;&quot;</span>
+
+    <span class="c1"># Get function name (child at index 1)</span>
+    <span class="n">name_node</span> <span class="o">=</span> <span class="n">func_node</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="n">source</span><span class="p">[</span><span class="n">name_node</span><span class="o">.</span><span class="n">start_byte</span><span class="p">:</span><span class="n">name_node</span><span class="o">.</span><span class="n">end_byte</span><span class="p">]</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf8&#39;</span><span class="p">)</span>
+
+    <span class="c1"># Get parameters (child at index 2)</span>
+    <span class="n">params_node</span> <span class="o">=</span> <span class="n">func_node</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+    <span class="n">params</span> <span class="o">=</span> <span class="n">source</span><span class="p">[</span><span class="n">params_node</span><span class="o">.</span><span class="n">start_byte</span><span class="p">:</span><span class="n">params_node</span><span class="o">.</span><span class="n">end_byte</span><span class="p">]</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf8&#39;</span><span class="p">)</span>
+
+    <span class="c1"># Find the block (contains body and docstring)</span>
+    <span class="n">block_node</span> <span class="o">=</span> <span class="n">func_node</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span>
+
+    <span class="c1"># Check if first statement is a docstring</span>
+    <span class="n">docstring</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">block_node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+        <span class="n">first_stmt</span> <span class="o">=</span> <span class="n">block_node</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">first_stmt</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;expression_statement&#39;</span><span class="p">:</span>
+            <span class="c1"># Check if it&#39;s a string</span>
+            <span class="n">expr</span> <span class="o">=</span> <span class="n">first_stmt</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">expr</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;string&#39;</span><span class="p">:</span>
+                <span class="n">doc_bytes</span> <span class="o">=</span> <span class="n">source</span><span class="p">[</span><span class="n">expr</span><span class="o">.</span><span class="n">start_byte</span><span class="p">:</span><span class="n">expr</span><span class="o">.</span><span class="n">end_byte</span><span class="p">]</span>
+                <span class="n">docstring</span> <span class="o">=</span> <span class="n">doc_bytes</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf8&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s1">&#39;&quot;&quot;&quot;&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s2">&quot;&#39;&#39;&#39;&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s1">&#39;name&#39;</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
+        <span class="s1">&#39;parameters&#39;</span><span class="p">:</span> <span class="n">params</span><span class="p">,</span>
+        <span class="s1">&#39;docstring&#39;</span><span class="p">:</span> <span class="n">docstring</span><span class="p">,</span>
+        <span class="s1">&#39;is_public&#39;</span><span class="p">:</span> <span class="ow">not</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">&#39;_&#39;</span><span class="p">)</span>
+    <span class="p">}</span>
+
+<span class="c1"># Test it</span>
+<span class="n">func_info</span> <span class="o">=</span> <span class="n">extract_function_info</span><span class="p">(</span><span class="n">func_node</span><span class="p">,</span> <span class="n">source_code</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">func_info</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="applying-rule-4-the-virtuous-flaw">Applying Rule #4: The Virtuous Flaw</h3>
+<p>Our code works for the happy path. But what if there's no docstring?</p>
+<div class="codehilite"><pre><span></span><code><span class="n">source_with_no_doc</span> <span class="o">=</span> <span class="sa">b</span><span class="s1">&#39;&#39;&#39;</span>
+<span class="s1">def helper(x):</span>
+<span class="s1">    return x * 2</span>
+<span class="s1">&#39;&#39;&#39;</span>
+
+<span class="n">tree</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">source_with_no_doc</span><span class="p">)</span>
+<span class="n">func_node</span> <span class="o">=</span> <span class="n">tree</span><span class="o">.</span><span class="n">root_node</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+<span class="c1"># This might crash if we access children[0] without checking</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">info</span> <span class="o">=</span> <span class="n">extract_function_info</span><span class="p">(</span><span class="n">func_node</span><span class="p">,</span> <span class="n">source_with_no_doc</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">info</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">IndexError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Bug found: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Write a test that catches this:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">test_function_without_docstring</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Ensure we handle functions without docstrings.&quot;&quot;&quot;</span>
+    <span class="n">source</span> <span class="o">=</span> <span class="sa">b</span><span class="s1">&#39;def f(x):</span><span class="se">\n</span><span class="s1">    return x&#39;</span>
+    <span class="n">tree</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
+    <span class="n">func</span> <span class="o">=</span> <span class="n">tree</span><span class="o">.</span><span class="n">root_node</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+    <span class="n">info</span> <span class="o">=</span> <span class="n">extract_function_info</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">source</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">info</span><span class="p">[</span><span class="s1">&#39;docstring&#39;</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span>
+    <span class="k">assert</span> <span class="n">info</span><span class="p">[</span><span class="s1">&#39;name&#39;</span><span class="p">]</span> <span class="o">==</span> <span class="s1">&#39;f&#39;</span>
+
+<span class="n">test_function_without_docstring</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;✓ Test passed&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Good! Our code already handles this because we check <code>if block_node.children</code> first.</p>
+<h3 id="finding-all-functions-search-pattern">Finding All Functions: Search Pattern</h3>
+<p>Now we need to find functions anywhere in a file:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">find_all_functions</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Recursively find all function_definition nodes.&quot;&quot;&quot;</span>
+    <span class="n">functions</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="c1"># Is this node a function definition?</span>
+    <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;function_definition&#39;</span><span class="p">:</span>
+        <span class="n">functions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+
+    <span class="c1"># Recurse into children</span>
+    <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+        <span class="n">functions</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">find_all_functions</span><span class="p">(</span><span class="n">child</span><span class="p">))</span>
+
+    <span class="k">return</span> <span class="n">functions</span>
+
+<span class="c1"># Parse a file with multiple functions</span>
+<span class="n">multi_func_source</span> <span class="o">=</span> <span class="sa">b</span><span class="s1">&#39;&#39;&#39;</span>
+<span class="s1">def public_func(x):</span>
+<span class="s1">    &quot;&quot;&quot;Public function.&quot;&quot;&quot;</span>
+<span class="s1">    return x</span>
+
+<span class="s1">def _private_func(y):</span>
+<span class="s1">    &quot;&quot;&quot;Private function.&quot;&quot;&quot;</span>
+<span class="s1">    return y * 2</span>
+
+<span class="s1">class MyClass:</span>
+<span class="s1">    def method(self):</span>
+<span class="s1">        &quot;&quot;&quot;A method.&quot;&quot;&quot;</span>
+<span class="s1">        pass</span>
+<span class="s1">&#39;&#39;&#39;</span>
+
+<span class="n">tree</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">multi_func_source</span><span class="p">)</span>
+<span class="n">all_funcs</span> <span class="o">=</span> <span class="n">find_all_functions</span><span class="p">(</span><span class="n">tree</span><span class="o">.</span><span class="n">root_node</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Found </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">all_funcs</span><span class="p">)</span><span class="si">}</span><span class="s2"> functions&quot;</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">func</span> <span class="ow">in</span> <span class="n">all_funcs</span><span class="p">:</span>
+    <span class="n">info</span> <span class="o">=</span> <span class="n">extract_function_info</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">multi_func_source</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;- </span><span class="si">{</span><span class="n">info</span><span class="p">[</span><span class="s1">&#39;name&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> (public: </span><span class="si">{</span><span class="n">info</span><span class="p">[</span><span class="s1">&#39;is_public&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="building-the-documentation-generator">Building the Documentation Generator</h3>
+<p>Let's combine everything into a working tool:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">PythonDocGenerator</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Generate documentation from Python source files.&quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">parser</span> <span class="o">=</span> <span class="n">Parser</span><span class="p">(</span><span class="n">Language</span><span class="p">(</span><span class="n">tspython</span><span class="o">.</span><span class="n">language</span><span class="p">()))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">parse_file</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filepath</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Parse a Python file and return the AST.&quot;&quot;&quot;</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filepath</span><span class="p">,</span> <span class="s1">&#39;rb&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="n">source</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">parser</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">source</span><span class="p">),</span> <span class="n">source</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">extract_functions</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">source</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Extract all functions with their info.&quot;&quot;&quot;</span>
+        <span class="n">functions</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">recurse</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">n</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;function_definition&#39;</span><span class="p">:</span>
+                <span class="n">info</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_extract_function_details</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">source</span><span class="p">)</span>
+                <span class="n">functions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">info</span><span class="p">)</span>
+
+            <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">n</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+                <span class="n">recurse</span><span class="p">(</span><span class="n">child</span><span class="p">)</span>
+
+        <span class="n">recurse</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">functions</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_extract_function_details</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">func_node</span><span class="p">,</span> <span class="n">source</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Extract detailed info from function node.&quot;&quot;&quot;</span>
+        <span class="c1"># Name</span>
+        <span class="n">name_node</span> <span class="o">=</span> <span class="n">func_node</span><span class="o">.</span><span class="n">child_by_field_name</span><span class="p">(</span><span class="s1">&#39;name&#39;</span><span class="p">)</span>
+        <span class="n">name</span> <span class="o">=</span> <span class="n">source</span><span class="p">[</span><span class="n">name_node</span><span class="o">.</span><span class="n">start_byte</span><span class="p">:</span><span class="n">name_node</span><span class="o">.</span><span class="n">end_byte</span><span class="p">]</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf8&#39;</span><span class="p">)</span>
+
+        <span class="c1"># Parameters</span>
+        <span class="n">params_node</span> <span class="o">=</span> <span class="n">func_node</span><span class="o">.</span><span class="n">child_by_field_name</span><span class="p">(</span><span class="s1">&#39;parameters&#39;</span><span class="p">)</span>
+        <span class="n">params</span> <span class="o">=</span> <span class="n">source</span><span class="p">[</span><span class="n">params_node</span><span class="o">.</span><span class="n">start_byte</span><span class="p">:</span><span class="n">params_node</span><span class="o">.</span><span class="n">end_byte</span><span class="p">]</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf8&#39;</span><span class="p">)</span>
+
+        <span class="c1"># Body and docstring</span>
+        <span class="n">body_node</span> <span class="o">=</span> <span class="n">func_node</span><span class="o">.</span><span class="n">child_by_field_name</span><span class="p">(</span><span class="s1">&#39;body&#39;</span><span class="p">)</span>
+        <span class="n">docstring</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_extract_docstring</span><span class="p">(</span><span class="n">body_node</span><span class="p">,</span> <span class="n">source</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s1">&#39;name&#39;</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
+            <span class="s1">&#39;signature&#39;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}{</span><span class="n">params</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+            <span class="s1">&#39;docstring&#39;</span><span class="p">:</span> <span class="n">docstring</span><span class="p">,</span>
+            <span class="s1">&#39;is_public&#39;</span><span class="p">:</span> <span class="ow">not</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">&#39;_&#39;</span><span class="p">),</span>
+            <span class="s1">&#39;line&#39;</span><span class="p">:</span> <span class="n">func_node</span><span class="o">.</span><span class="n">start_point</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="p">}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_extract_docstring</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">body_node</span><span class="p">,</span> <span class="n">source</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Extract docstring from function body.&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">body_node</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">body_node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+
+        <span class="c1"># First statement might be docstring</span>
+        <span class="n">first</span> <span class="o">=</span> <span class="n">body_node</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">first</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;expression_statement&#39;</span><span class="p">:</span>
+            <span class="n">expr</span> <span class="o">=</span> <span class="n">first</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">first</span><span class="o">.</span><span class="n">children</span> <span class="k">else</span> <span class="kc">None</span>
+            <span class="k">if</span> <span class="n">expr</span> <span class="ow">and</span> <span class="n">expr</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s1">&#39;string&#39;</span><span class="p">:</span>
+                <span class="n">doc_text</span> <span class="o">=</span> <span class="n">source</span><span class="p">[</span><span class="n">expr</span><span class="o">.</span><span class="n">start_byte</span><span class="p">:</span><span class="n">expr</span><span class="o">.</span><span class="n">end_byte</span><span class="p">]</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf8&#39;</span><span class="p">)</span>
+                <span class="c1"># Remove quotes</span>
+                <span class="k">return</span> <span class="n">doc_text</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s1">&#39;&quot;&quot;&quot;&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s2">&quot;&#39;&#39;&#39;&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+
+        <span class="k">return</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">generate_markdown</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filepath</span><span class="p">,</span> <span class="n">include_private</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Generate Markdown documentation for a file.&quot;&quot;&quot;</span>
+        <span class="n">tree</span><span class="p">,</span> <span class="n">source</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">parse_file</span><span class="p">(</span><span class="n">filepath</span><span class="p">)</span>
+        <span class="n">functions</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">extract_functions</span><span class="p">(</span><span class="n">tree</span><span class="o">.</span><span class="n">root_node</span><span class="p">,</span> <span class="n">source</span><span class="p">)</span>
+
+        <span class="c1"># Filter out private functions if requested</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">include_private</span><span class="p">:</span>
+            <span class="n">functions</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">functions</span> <span class="k">if</span> <span class="n">f</span><span class="p">[</span><span class="s1">&#39;is_public&#39;</span><span class="p">]]</span>
+
+        <span class="c1"># Generate markdown</span>
+        <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">&quot;# Documentation: </span><span class="si">{</span><span class="n">filepath</span><span class="si">}</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">]</span>
+
+        <span class="k">for</span> <span class="n">func</span> <span class="ow">in</span> <span class="n">functions</span><span class="p">:</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;## `</span><span class="si">{</span><span class="n">func</span><span class="p">[</span><span class="s1">&#39;signature&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">`</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">func</span><span class="p">[</span><span class="s1">&#39;docstring&#39;</span><span class="p">]:</span>
+                <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">func</span><span class="p">[</span><span class="s1">&#39;docstring&#39;</span><span class="p">])</span>
+                <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;*No documentation provided*</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;*Defined at line </span><span class="si">{</span><span class="n">func</span><span class="p">[</span><span class="s1">&#39;line&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">*</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span>
+
+<span class="c1"># Use it</span>
+<span class="n">generator</span> <span class="o">=</span> <span class="n">PythonDocGenerator</span><span class="p">()</span>
+<span class="n">docs</span> <span class="o">=</span> <span class="n">generator</span><span class="o">.</span><span class="n">generate_markdown</span><span class="p">(</span><span class="s1">&#39;mymodule.py&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">docs</span><span class="p">)</span>
+
+<span class="c1"># Save to file</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s1">&#39;API.md&#39;</span><span class="p">,</span> <span class="s1">&#39;w&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">docs</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="handling-edge-cases">Handling Edge Cases</h3>
+<p>Let's make our tool more robust:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">test_nested_functions</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Ensure we find nested function definitions.&quot;&quot;&quot;</span>
+    <span class="n">source</span> <span class="o">=</span> <span class="sa">b</span><span class="s1">&#39;&#39;&#39;</span>
+<span class="s1">def outer():</span>
+<span class="s1">    def inner():</span>
+<span class="s1">        &quot;&quot;&quot;Nested function.&quot;&quot;&quot;</span>
+<span class="s1">        pass</span>
+<span class="s1">    return inner</span>
+<span class="s1">&#39;&#39;&#39;</span>
+
+    <span class="n">gen</span> <span class="o">=</span> <span class="n">PythonDocGenerator</span><span class="p">()</span>
+    <span class="n">tree</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">gen</span><span class="o">.</span><span class="n">parser</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">source</span><span class="p">),</span> <span class="n">source</span>
+    <span class="n">funcs</span> <span class="o">=</span> <span class="n">gen</span><span class="o">.</span><span class="n">extract_functions</span><span class="p">(</span><span class="n">tree</span><span class="o">.</span><span class="n">root_node</span><span class="p">,</span> <span class="n">source</span><span class="p">)</span>
+
+    <span class="c1"># Should find both outer and inner</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">funcs</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span>
+    <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span><span class="p">[</span><span class="s1">&#39;name&#39;</span><span class="p">]</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">funcs</span><span class="p">]</span>
+    <span class="k">assert</span> <span class="s1">&#39;outer&#39;</span> <span class="ow">in</span> <span class="n">names</span>
+    <span class="k">assert</span> <span class="s1">&#39;inner&#39;</span> <span class="ow">in</span> <span class="n">names</span>
+
+<span class="n">test_nested_functions</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;✓ Nested functions handled&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="extending-parse-parameter-descriptions">Extending: Parse Parameter Descriptions</h3>
+<p>Docstrings often have structured parameter docs:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">_parse_docstring_params</span><span class="p">(</span><span class="n">docstring</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Extract parameter descriptions from docstring.</span>
+
+<span class="sd">    Expects Google-style docstrings with Args: section.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">docstring</span> <span class="ow">or</span> <span class="s1">&#39;Args:&#39;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">docstring</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">{}</span>
+
+    <span class="n">params</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">in_args_section</span> <span class="o">=</span> <span class="kc">False</span>
+
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">docstring</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">&#39;</span><span class="se">\n</span><span class="s1">&#39;</span><span class="p">):</span>
+        <span class="n">line</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="n">line</span> <span class="o">==</span> <span class="s1">&#39;Args:&#39;</span><span class="p">:</span>
+            <span class="n">in_args_section</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="k">continue</span>
+
+        <span class="k">if</span> <span class="n">in_args_section</span><span class="p">:</span>
+            <span class="c1"># Stop at next section</span>
+            <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">&#39;:&#39;</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">line</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">&#39; &#39;</span><span class="p">):</span>
+                <span class="k">break</span>
+
+            <span class="c1"># Parse parameter line</span>
+            <span class="k">if</span> <span class="s1">&#39;:&#39;</span> <span class="ow">in</span> <span class="n">line</span><span class="p">:</span>
+                <span class="n">param_name</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">&#39;:&#39;</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+                <span class="n">param_desc</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">&#39;:&#39;</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+                <span class="n">params</span><span class="p">[</span><span class="n">param_name</span><span class="p">]</span> <span class="o">=</span> <span class="n">param_desc</span>
+
+    <span class="k">return</span> <span class="n">params</span>
+
+<span class="c1"># Test it</span>
+<span class="n">doc</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;Calculate score.</span>
+
+<span class="s2">Args:</span>
+<span class="s2">    player_data: Dict with player info</span>
+<span class="s2">    bonus_multiplier: Multiplier for bonuses</span>
+
+<span class="s2">Returns:</span>
+<span class="s2">    Final score</span>
+<span class="s2">&quot;&quot;&quot;</span>
+
+<span class="n">params</span> <span class="o">=</span> <span class="n">_parse_docstring_params</span><span class="p">(</span><span class="n">doc</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
+<span class="c1"># {&#39;player_data&#39;: &#39;Dict with player info&#39;,</span>
+<span class="c1">#  &#39;bonus_multiplier&#39;: &#39;Multiplier for bonuses&#39;}</span>
+</code></pre></div>
+
+<h3 id="lessons-learned_1">Lessons Learned</h3>
+<ol>
+<li><strong>Field access is powerful</strong>: Using <code>.child_by_field_name()</code> made extraction reliable</li>
+<li><strong>AST structure is predictable</strong>: Function definitions always have the same children</li>
+<li><strong>Recursion finds everything</strong>: Simple recursive search found all functions, even nested ones</li>
+<li><strong>Docstrings have structure</strong>: Parsing them added real value</li>
+<li><strong>Tests catch edge cases</strong>: Functions without docstrings, nested functions</li>
+</ol>
+<h3 id="your-turn">Your Turn</h3>
+<p>Extend the generator to:</p>
+<ol>
+<li>Extract class definitions and their methods</li>
+<li>Parse return type hints</li>
+<li>Generate a table of contents</li>
+<li>Handle async functions</li>
+</ol>
+<hr />
+<h2 id="chapter-21-case-study-data-pipeline-for-nested-apis">Chapter 21: Case Study - Data Pipeline for Nested APIs</h2>
+<h3 id="the-problem-multi-level-data-collection">The Problem: Multi-Level Data Collection</h3>
+<p>You're building a dashboard that pulls data from a REST API. The API has this structure:</p>
+<ul>
+<li><code>/api/teams</code> → List of team IDs</li>
+<li><code>/api/teams/{id}</code> → Team details with member IDs</li>
+<li><code>/api/teams/{id}/members/{member_id}</code> → Individual member data</li>
+</ul>
+<p>You need to:</p>
+<ul>
+<li>Fetch all teams</li>
+<li>For each team, get all members</li>
+<li>For each member, collect their activity data</li>
+<li>Normalize into a flat structure for analysis</li>
+</ul>
+<p>This is a <strong>nested traversal where each level requires API calls</strong>.</p>
+<h3 id="starting-simple-single-level-fetch">Starting Simple: Single-Level Fetch</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="n">API_BASE</span> <span class="o">=</span> <span class="s2">&quot;https://api.example.com&quot;</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch_teams</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Fetch all teams.&quot;&quot;&quot;</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">API_BASE</span><span class="si">}</span><span class="s2">/api/teams&quot;</span><span class="p">)</span>
+    <span class="n">response</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">response</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+
+<span class="c1"># Test it</span>
+<span class="n">teams</span> <span class="o">=</span> <span class="n">fetch_teams</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Found </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">teams</span><span class="p">)</span><span class="si">}</span><span class="s2"> teams&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;First team: </span><span class="si">{</span><span class="n">teams</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Output might look like:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">Found</span> <span class="mi">3</span> <span class="n">teams</span>
+<span class="n">First</span> <span class="n">team</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;id&#39;</span><span class="p">:</span> <span class="s1">&#39;team_1&#39;</span><span class="p">,</span> <span class="s1">&#39;name&#39;</span><span class="p">:</span> <span class="s1">&#39;Engineering&#39;</span><span class="p">,</span> <span class="s1">&#39;member_count&#39;</span><span class="p">:</span> <span class="mi">5</span><span class="p">}</span>
+</code></pre></div>
+
+<h3 id="level-two-fetching-team-details">Level Two: Fetching Team Details</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fetch_team_details</span><span class="p">(</span><span class="n">team_id</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Fetch detailed info for a specific team.&quot;&quot;&quot;</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">API_BASE</span><span class="si">}</span><span class="s2">/api/teams/</span><span class="si">{</span><span class="n">team_id</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">response</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">data</span>
+
+<span class="c1"># Test it</span>
+<span class="n">team_details</span> <span class="o">=</span> <span class="n">fetch_team_details</span><span class="p">(</span><span class="s1">&#39;team_1&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Team name: </span><span class="si">{</span><span class="n">team_details</span><span class="p">[</span><span class="s1">&#39;name&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Members: </span><span class="si">{</span><span class="n">team_details</span><span class="p">[</span><span class="s1">&#39;members&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>This might return:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+    <span class="s1">&#39;id&#39;</span><span class="p">:</span> <span class="s1">&#39;team_1&#39;</span><span class="p">,</span>
+    <span class="s1">&#39;name&#39;</span><span class="p">:</span> <span class="s1">&#39;Engineering&#39;</span><span class="p">,</span>
+    <span class="s1">&#39;members&#39;</span><span class="p">:</span> <span class="p">[</span>
+        <span class="p">{</span><span class="s1">&#39;id&#39;</span><span class="p">:</span> <span class="s1">&#39;mem_1&#39;</span><span class="p">,</span> <span class="s1">&#39;name&#39;</span><span class="p">:</span> <span class="s1">&#39;Alice&#39;</span><span class="p">,</span> <span class="s1">&#39;role&#39;</span><span class="p">:</span> <span class="s1">&#39;Lead&#39;</span><span class="p">},</span>
+        <span class="p">{</span><span class="s1">&#39;id&#39;</span><span class="p">:</span> <span class="s1">&#39;mem_2&#39;</span><span class="p">,</span> <span class="s1">&#39;name&#39;</span><span class="p">:</span> <span class="s1">&#39;Bob&#39;</span><span class="p">,</span> <span class="s1">&#39;role&#39;</span><span class="p">:</span> <span class="s1">&#39;Developer&#39;</span><span class="p">}</span>
+    <span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="the-naive-approach-nested-loops">The Naive Approach: Nested Loops</h3>
+<p><strong>Rule #2</strong>: Show the simple path first:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">collect_all_data_naive</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Collect all data - simple but slow.&quot;&quot;&quot;</span>
+    <span class="n">all_data</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="c1"># Get all teams</span>
+    <span class="n">teams</span> <span class="o">=</span> <span class="n">fetch_teams</span><span class="p">()</span>
+
+    <span class="c1"># For each team, get details</span>
+    <span class="k">for</span> <span class="n">team</span> <span class="ow">in</span> <span class="n">teams</span><span class="p">:</span>
+        <span class="n">team_data</span> <span class="o">=</span> <span class="n">fetch_team_details</span><span class="p">(</span><span class="n">team</span><span class="p">[</span><span class="s1">&#39;id&#39;</span><span class="p">])</span>
+
+        <span class="c1"># For each member, get their data</span>
+        <span class="k">for</span> <span class="n">member</span> <span class="ow">in</span> <span class="n">team_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;members&#39;</span><span class="p">,</span> <span class="p">[]):</span>
+            <span class="n">member_detail</span> <span class="o">=</span> <span class="n">fetch_member_data</span><span class="p">(</span><span class="n">team</span><span class="p">[</span><span class="s1">&#39;id&#39;</span><span class="p">],</span> <span class="n">member</span><span class="p">[</span><span class="s1">&#39;id&#39;</span><span class="p">])</span>
+
+            <span class="c1"># Combine everything</span>
+            <span class="n">all_data</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+                <span class="s1">&#39;team_id&#39;</span><span class="p">:</span> <span class="n">team</span><span class="p">[</span><span class="s1">&#39;id&#39;</span><span class="p">],</span>
+                <span class="s1">&#39;team_name&#39;</span><span class="p">:</span> <span class="n">team_data</span><span class="p">[</span><span class="s1">&#39;name&#39;</span><span class="p">],</span>
+                <span class="s1">&#39;member_id&#39;</span><span class="p">:</span> <span class="n">member</span><span class="p">[</span><span class="s1">&#39;id&#39;</span><span class="p">],</span>
+                <span class="s1">&#39;member_name&#39;</span><span class="p">:</span> <span class="n">member</span><span class="p">[</span><span class="s1">&#39;name&#39;</span><span class="p">],</span>
+                <span class="s1">&#39;member_role&#39;</span><span class="p">:</span> <span class="n">member</span><span class="p">[</span><span class="s1">&#39;role&#39;</span><span class="p">],</span>
+                <span class="s1">&#39;member_details&#39;</span><span class="p">:</span> <span class="n">member_detail</span>
+            <span class="p">})</span>
+
+            <span class="c1"># Be nice to the API</span>
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">all_data</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch_member_data</span><span class="p">(</span><span class="n">team_id</span><span class="p">,</span> <span class="n">member_id</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Fetch individual member data.&quot;&quot;&quot;</span>
+    <span class="n">url</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">API_BASE</span><span class="si">}</span><span class="s2">/api/teams/</span><span class="si">{</span><span class="n">team_id</span><span class="si">}</span><span class="s2">/members/</span><span class="si">{</span><span class="n">member_id</span><span class="si">}</span><span class="s2">&quot;</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+    <span class="n">response</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">response</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+
+<span class="c1"># Run it</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">collect_all_data_naive</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Collected data for </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="si">}</span><span class="s2"> members&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>This works, but it's slow!</strong> If you have 10 teams with 10 members each, that's:</p>
+<ul>
+<li>1 request for teams</li>
+<li>10 requests for team details</li>
+<li>100 requests for member details</li>
+<li><strong>111 sequential requests</strong></li>
+</ul>
+<h3 id="the-better-path-error-handling-first">The Better Path: Error Handling First</h3>
+<p>Before optimizing, let's make it robust (<strong>Rule #4</strong>):</p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">APIError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Custom exception for API errors.&quot;&quot;&quot;</span>
+    <span class="k">pass</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">safe_fetch</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">max_retries</span><span class="o">=</span><span class="mi">3</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Fetch with error handling and retries.&quot;&quot;&quot;</span>
+    <span class="k">for</span> <span class="n">attempt</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">max_retries</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">response</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+            <span class="n">response</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+            <span class="k">return</span> <span class="n">response</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+
+        <span class="k">except</span> <span class="n">requests</span><span class="o">.</span><span class="n">exceptions</span><span class="o">.</span><span class="n">Timeout</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Timeout on attempt </span><span class="si">{</span><span class="n">attempt</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">max_retries</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">attempt</span> <span class="o">&lt;</span> <span class="n">max_retries</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">2</span> <span class="o">**</span> <span class="n">attempt</span><span class="p">)</span>  <span class="c1"># Exponential backoff</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">APIError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Failed after </span><span class="si">{</span><span class="n">max_retries</span><span class="si">}</span><span class="s2"> attempts&quot;</span><span class="p">)</span>
+
+        <span class="k">except</span> <span class="n">requests</span><span class="o">.</span><span class="n">exceptions</span><span class="o">.</span><span class="n">HTTPError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">e</span><span class="o">.</span><span class="n">response</span><span class="o">.</span><span class="n">status_code</span> <span class="o">==</span> <span class="mi">404</span><span class="p">:</span>
+                <span class="c1"># Resource not found - don&#39;t retry</span>
+                <span class="k">return</span> <span class="kc">None</span>
+            <span class="k">elif</span> <span class="n">e</span><span class="o">.</span><span class="n">response</span><span class="o">.</span><span class="n">status_code</span> <span class="o">==</span> <span class="mi">429</span><span class="p">:</span>
+                <span class="c1"># Rate limited - wait longer</span>
+                <span class="n">wait_time</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">response</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;Retry-After&#39;</span><span class="p">,</span> <span class="mi">60</span><span class="p">))</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Rate limited, waiting </span><span class="si">{</span><span class="n">wait_time</span><span class="si">}</span><span class="s2">s&quot;</span><span class="p">)</span>
+                <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">wait_time</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">APIError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;HTTP error: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="k">raise</span> <span class="n">APIError</span><span class="p">(</span><span class="s2">&quot;Max retries exceeded&quot;</span><span class="p">)</span>
+
+<span class="c1"># Update our functions to use this</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch_teams_safe</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Fetch teams with error handling.&quot;&quot;&quot;</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">safe_fetch</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">API_BASE</span><span class="si">}</span><span class="s2">/api/teams&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">data</span> <span class="k">if</span> <span class="n">data</span> <span class="k">else</span> <span class="p">[]</span>
+</code></pre></div>
+
+<p>Write a test to verify this works:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">test_handles_404</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Ensure we handle missing resources gracefully.&quot;&quot;&quot;</span>
+    <span class="c1"># This team doesn&#39;t exist</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">safe_fetch</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">API_BASE</span><span class="si">}</span><span class="s2">/api/teams/nonexistent&quot;</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">result</span> <span class="ow">is</span> <span class="kc">None</span>
+
+<span class="c1"># Run it (will actually call API, so be careful)</span>
+<span class="c1"># test_handles_404()</span>
+</code></pre></div>
+
+<h3 id="optimization-parallel-requests">Optimization: Parallel Requests</h3>
+<p>Now let's apply <strong>Rule #2</strong> and show the elegant solution:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">concurrent.futures</span><span class="w"> </span><span class="kn">import</span> <span class="n">ThreadPoolExecutor</span><span class="p">,</span> <span class="n">as_completed</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">collect_all_data_parallel</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Collect all data using parallel requests.&quot;&quot;&quot;</span>
+    <span class="n">all_data</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="c1"># Step 1: Get all teams</span>
+    <span class="n">teams</span> <span class="o">=</span> <span class="n">fetch_teams_safe</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Fetching details for </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">teams</span><span class="p">)</span><span class="si">}</span><span class="s2"> teams...&quot;</span><span class="p">)</span>
+
+    <span class="c1"># Step 2: Fetch team details in parallel</span>
+    <span class="n">team_details</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">with</span> <span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span> <span class="k">as</span> <span class="n">executor</span><span class="p">:</span>
+        <span class="n">future_to_team</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="n">executor</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">fetch_team_details_safe</span><span class="p">,</span> <span class="n">team</span><span class="p">[</span><span class="s1">&#39;id&#39;</span><span class="p">]):</span> <span class="n">team</span><span class="p">[</span><span class="s1">&#39;id&#39;</span><span class="p">]</span>
+            <span class="k">for</span> <span class="n">team</span> <span class="ow">in</span> <span class="n">teams</span>
+        <span class="p">}</span>
+
+        <span class="k">for</span> <span class="n">future</span> <span class="ow">in</span> <span class="n">as_completed</span><span class="p">(</span><span class="n">future_to_team</span><span class="p">):</span>
+            <span class="n">team_id</span> <span class="o">=</span> <span class="n">future_to_team</span><span class="p">[</span><span class="n">future</span><span class="p">]</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">details</span> <span class="o">=</span> <span class="n">future</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>
+                <span class="k">if</span> <span class="n">details</span><span class="p">:</span>
+                    <span class="n">team_details</span><span class="p">[</span><span class="n">team_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">details</span>
+            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Error fetching team </span><span class="si">{</span><span class="n">team_id</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Got details for </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">team_details</span><span class="p">)</span><span class="si">}</span><span class="s2"> teams&quot;</span><span class="p">)</span>
+
+    <span class="c1"># Step 3: Fetch all member data in parallel</span>
+    <span class="n">member_tasks</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">team_id</span><span class="p">,</span> <span class="n">team_data</span> <span class="ow">in</span> <span class="n">team_details</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="k">for</span> <span class="n">member</span> <span class="ow">in</span> <span class="n">team_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;members&#39;</span><span class="p">,</span> <span class="p">[]):</span>
+            <span class="n">member_tasks</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+                <span class="s1">&#39;team_id&#39;</span><span class="p">:</span> <span class="n">team_id</span><span class="p">,</span>
+                <span class="s1">&#39;team_name&#39;</span><span class="p">:</span> <span class="n">team_data</span><span class="p">[</span><span class="s1">&#39;name&#39;</span><span class="p">],</span>
+                <span class="s1">&#39;member&#39;</span><span class="p">:</span> <span class="n">member</span>
+            <span class="p">})</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Fetching data for </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">member_tasks</span><span class="p">)</span><span class="si">}</span><span class="s2"> members...&quot;</span><span class="p">)</span>
+
+    <span class="k">with</span> <span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span> <span class="k">as</span> <span class="n">executor</span><span class="p">:</span>
+        <span class="n">future_to_task</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="n">executor</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span>
+                <span class="n">fetch_member_data_safe</span><span class="p">,</span>
+                <span class="n">task</span><span class="p">[</span><span class="s1">&#39;team_id&#39;</span><span class="p">],</span>
+                <span class="n">task</span><span class="p">[</span><span class="s1">&#39;member&#39;</span><span class="p">][</span><span class="s1">&#39;id&#39;</span><span class="p">]</span>
+            <span class="p">):</span> <span class="n">task</span>
+            <span class="k">for</span> <span class="n">task</span> <span class="ow">in</span> <span class="n">member_tasks</span>
+        <span class="p">}</span>
+
+        <span class="k">for</span> <span class="n">future</span> <span class="ow">in</span> <span class="n">as_completed</span><span class="p">(</span><span class="n">future_to_task</span><span class="p">):</span>
+            <span class="n">task</span> <span class="o">=</span> <span class="n">future_to_task</span><span class="p">[</span><span class="n">future</span><span class="p">]</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">member_detail</span> <span class="o">=</span> <span class="n">future</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>
+                <span class="k">if</span> <span class="n">member_detail</span><span class="p">:</span>
+                    <span class="n">all_data</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+                        <span class="s1">&#39;team_id&#39;</span><span class="p">:</span> <span class="n">task</span><span class="p">[</span><span class="s1">&#39;team_id&#39;</span><span class="p">],</span>
+                        <span class="s1">&#39;team_name&#39;</span><span class="p">:</span> <span class="n">task</span><span class="p">[</span><span class="s1">&#39;team_name&#39;</span><span class="p">],</span>
+                        <span class="s1">&#39;member_id&#39;</span><span class="p">:</span> <span class="n">task</span><span class="p">[</span><span class="s1">&#39;member&#39;</span><span class="p">][</span><span class="s1">&#39;id&#39;</span><span class="p">],</span>
+                        <span class="s1">&#39;member_name&#39;</span><span class="p">:</span> <span class="n">task</span><span class="p">[</span><span class="s1">&#39;member&#39;</span><span class="p">][</span><span class="s1">&#39;name&#39;</span><span class="p">],</span>
+                        <span class="s1">&#39;member_role&#39;</span><span class="p">:</span> <span class="n">task</span><span class="p">[</span><span class="s1">&#39;member&#39;</span><span class="p">][</span><span class="s1">&#39;role&#39;</span><span class="p">],</span>
+                        <span class="s1">&#39;member_details&#39;</span><span class="p">:</span> <span class="n">member_detail</span>
+                    <span class="p">})</span>
+            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Error fetching member </span><span class="si">{</span><span class="n">task</span><span class="p">[</span><span class="s1">&#39;member&#39;</span><span class="p">][</span><span class="s1">&#39;id&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">all_data</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch_team_details_safe</span><span class="p">(</span><span class="n">team_id</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Fetch team details with error handling.&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="n">safe_fetch</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">API_BASE</span><span class="si">}</span><span class="s2">/api/teams/</span><span class="si">{</span><span class="n">team_id</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch_member_data_safe</span><span class="p">(</span><span class="n">team_id</span><span class="p">,</span> <span class="n">member_id</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Fetch member data with error handling.&quot;&quot;&quot;</span>
+    <span class="n">url</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">API_BASE</span><span class="si">}</span><span class="s2">/api/teams/</span><span class="si">{</span><span class="n">team_id</span><span class="si">}</span><span class="s2">/members/</span><span class="si">{</span><span class="n">member_id</span><span class="si">}</span><span class="s2">&quot;</span>
+    <span class="k">return</span> <span class="n">safe_fetch</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+
+<span class="c1"># Run it</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">collect_all_data_parallel</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Collected data for </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="si">}</span><span class="s2"> members&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Why is this better?</strong></p>
+<ul>
+<li>10 teams with 10 members each now makes ~20 parallel requests instead of 111 sequential</li>
+<li>Total time: ~10 seconds instead of ~111 seconds</li>
+<li>Still handles errors gracefully</li>
+</ul>
+<h3 id="transformation-normalizing-the-data">Transformation: Normalizing the Data</h3>
+<p>Now we have nested data. Let's flatten it for analysis:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">normalize_member_data</span><span class="p">(</span><span class="n">raw_data</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Transform nested API data into flat records.&quot;&quot;&quot;</span>
+    <span class="n">normalized</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">raw_data</span><span class="p">:</span>
+        <span class="c1"># Extract nested details</span>
+        <span class="n">details</span> <span class="o">=</span> <span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;member_details&#39;</span><span class="p">,</span> <span class="p">{})</span>
+
+        <span class="n">flat_record</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s1">&#39;team_id&#39;</span><span class="p">:</span> <span class="n">record</span><span class="p">[</span><span class="s1">&#39;team_id&#39;</span><span class="p">],</span>
+            <span class="s1">&#39;team_name&#39;</span><span class="p">:</span> <span class="n">record</span><span class="p">[</span><span class="s1">&#39;team_name&#39;</span><span class="p">],</span>
+            <span class="s1">&#39;member_id&#39;</span><span class="p">:</span> <span class="n">record</span><span class="p">[</span><span class="s1">&#39;member_id&#39;</span><span class="p">],</span>
+            <span class="s1">&#39;member_name&#39;</span><span class="p">:</span> <span class="n">record</span><span class="p">[</span><span class="s1">&#39;member_name&#39;</span><span class="p">],</span>
+            <span class="s1">&#39;member_role&#39;</span><span class="p">:</span> <span class="n">record</span><span class="p">[</span><span class="s1">&#39;member_role&#39;</span><span class="p">],</span>
+
+            <span class="c1"># Flatten member details</span>
+            <span class="s1">&#39;email&#39;</span><span class="p">:</span> <span class="n">details</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;email&#39;</span><span class="p">),</span>
+            <span class="s1">&#39;joined_date&#39;</span><span class="p">:</span> <span class="n">details</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;joined_date&#39;</span><span class="p">),</span>
+            <span class="s1">&#39;active&#39;</span><span class="p">:</span> <span class="n">details</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;active&#39;</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span>
+
+            <span class="c1"># Nested stats</span>
+            <span class="s1">&#39;commits&#39;</span><span class="p">:</span> <span class="n">details</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;stats&#39;</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;commits&#39;</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
+            <span class="s1">&#39;reviews&#39;</span><span class="p">:</span> <span class="n">details</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;stats&#39;</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;reviews&#39;</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
+            <span class="s1">&#39;projects&#39;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">details</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;projects&#39;</span><span class="p">,</span> <span class="p">[]))</span>
+        <span class="p">}</span>
+
+        <span class="n">normalized</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">flat_record</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">normalized</span>
+
+<span class="c1"># Apply it</span>
+<span class="n">flat_data</span> <span class="o">=</span> <span class="n">normalize_member_data</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+
+<span class="c1"># Now you can easily analyze</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">flat_data</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s1">&#39;team_name&#39;</span><span class="p">)[</span><span class="s1">&#39;commits&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+</code></pre></div>
+
+<h3 id="building-a-reusable-pipeline">Building a Reusable Pipeline</h3>
+<p>Let's wrap this into a class following <strong>Rule #5: The Gentle Ascent</strong>:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">APIPipeline</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Reusable pipeline for multi-level API data collection.&quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">base_url</span><span class="p">,</span> <span class="n">max_workers</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">base_url</span> <span class="o">=</span> <span class="n">base_url</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">max_workers</span> <span class="o">=</span> <span class="n">max_workers</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cache</span> <span class="o">=</span> <span class="p">{}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">fetch_with_cache</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">url</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Fetch URL with caching.&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">url</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">cache</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">cache</span><span class="p">[</span><span class="n">url</span><span class="p">]</span>
+
+        <span class="n">data</span> <span class="o">=</span> <span class="n">safe_fetch</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">data</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">cache</span><span class="p">[</span><span class="n">url</span><span class="p">]</span> <span class="o">=</span> <span class="n">data</span>
+        <span class="k">return</span> <span class="n">data</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">fetch_level</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">urls</span><span class="p">,</span> <span class="n">show_progress</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Fetch multiple URLs in parallel.&quot;&quot;&quot;</span>
+        <span class="n">results</span> <span class="o">=</span> <span class="p">{}</span>
+
+        <span class="k">with</span> <span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">max_workers</span><span class="p">)</span> <span class="k">as</span> <span class="n">executor</span><span class="p">:</span>
+            <span class="n">future_to_url</span> <span class="o">=</span> <span class="p">{</span>
+                <span class="n">executor</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">fetch_with_cache</span><span class="p">,</span> <span class="n">url</span><span class="p">):</span> <span class="n">url</span>
+                <span class="k">for</span> <span class="n">url</span> <span class="ow">in</span> <span class="n">urls</span>
+            <span class="p">}</span>
+
+            <span class="n">completed</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="k">for</span> <span class="n">future</span> <span class="ow">in</span> <span class="n">as_completed</span><span class="p">(</span><span class="n">future_to_url</span><span class="p">):</span>
+                <span class="n">url</span> <span class="o">=</span> <span class="n">future_to_url</span><span class="p">[</span><span class="n">future</span><span class="p">]</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="n">data</span> <span class="o">=</span> <span class="n">future</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>
+                    <span class="n">results</span><span class="p">[</span><span class="n">url</span><span class="p">]</span> <span class="o">=</span> <span class="n">data</span>
+
+                    <span class="n">completed</span> <span class="o">+=</span> <span class="mi">1</span>
+                    <span class="k">if</span> <span class="n">show_progress</span> <span class="ow">and</span> <span class="n">completed</span> <span class="o">%</span> <span class="mi">10</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Progress: </span><span class="si">{</span><span class="n">completed</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">urls</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+                <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Error fetching </span><span class="si">{</span><span class="n">url</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                    <span class="n">results</span><span class="p">[</span><span class="n">url</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+
+        <span class="k">return</span> <span class="n">results</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">collect_team_data</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Complete data collection pipeline.&quot;&quot;&quot;</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Step 1: Fetching teams...&quot;</span><span class="p">)</span>
+        <span class="n">teams</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fetch_with_cache</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">base_url</span><span class="si">}</span><span class="s2">/api/teams&quot;</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">teams</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">[]</span>
+
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Step 2: Fetching </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">teams</span><span class="p">)</span><span class="si">}</span><span class="s2"> team details...&quot;</span><span class="p">)</span>
+        <span class="n">team_urls</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">base_url</span><span class="si">}</span><span class="s2">/api/teams/</span><span class="si">{</span><span class="n">t</span><span class="p">[</span><span class="s1">&#39;id&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">teams</span><span class="p">]</span>
+        <span class="n">team_details</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fetch_level</span><span class="p">(</span><span class="n">team_urls</span><span class="p">)</span>
+
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Step 3: Collecting member URLs...&quot;</span><span class="p">)</span>
+        <span class="n">member_urls</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">member_context</span> <span class="o">=</span> <span class="p">{}</span>
+
+        <span class="k">for</span> <span class="n">url</span><span class="p">,</span> <span class="n">team_data</span> <span class="ow">in</span> <span class="n">team_details</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">team_data</span><span class="p">:</span>
+                <span class="k">continue</span>
+
+            <span class="n">team_id</span> <span class="o">=</span> <span class="n">team_data</span><span class="p">[</span><span class="s1">&#39;id&#39;</span><span class="p">]</span>
+            <span class="k">for</span> <span class="n">member</span> <span class="ow">in</span> <span class="n">team_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;members&#39;</span><span class="p">,</span> <span class="p">[]):</span>
+                <span class="n">member_url</span> <span class="o">=</span> <span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">base_url</span><span class="si">}</span><span class="s2">/api/teams/</span><span class="si">{</span><span class="n">team_id</span><span class="si">}</span><span class="s2">&quot;</span>
+                    <span class="sa">f</span><span class="s2">&quot;/members/</span><span class="si">{</span><span class="n">member</span><span class="p">[</span><span class="s1">&#39;id&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span>
+                <span class="p">)</span>
+                <span class="n">member_urls</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">member_url</span><span class="p">)</span>
+                <span class="n">member_context</span><span class="p">[</span><span class="n">member_url</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+                    <span class="s1">&#39;team&#39;</span><span class="p">:</span> <span class="n">team_data</span><span class="p">,</span>
+                    <span class="s1">&#39;member_basic&#39;</span><span class="p">:</span> <span class="n">member</span>
+                <span class="p">}</span>
+
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Step 4: Fetching </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">member_urls</span><span class="p">)</span><span class="si">}</span><span class="s2"> member details...&quot;</span><span class="p">)</span>
+        <span class="n">member_details</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fetch_level</span><span class="p">(</span><span class="n">member_urls</span><span class="p">)</span>
+
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Step 5: Combining data...&quot;</span><span class="p">)</span>
+        <span class="n">combined</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">url</span><span class="p">,</span> <span class="n">detail</span> <span class="ow">in</span> <span class="n">member_details</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">detail</span><span class="p">:</span>
+                <span class="k">continue</span>
+
+            <span class="n">context</span> <span class="o">=</span> <span class="n">member_context</span><span class="p">[</span><span class="n">url</span><span class="p">]</span>
+            <span class="n">combined</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+                <span class="s1">&#39;team&#39;</span><span class="p">:</span> <span class="n">context</span><span class="p">[</span><span class="s1">&#39;team&#39;</span><span class="p">],</span>
+                <span class="s1">&#39;member_basic&#39;</span><span class="p">:</span> <span class="n">context</span><span class="p">[</span><span class="s1">&#39;member_basic&#39;</span><span class="p">],</span>
+                <span class="s1">&#39;member_detail&#39;</span><span class="p">:</span> <span class="n">detail</span>
+            <span class="p">})</span>
+
+        <span class="k">return</span> <span class="n">combined</span>
+
+<span class="c1"># Use it</span>
+<span class="n">pipeline</span> <span class="o">=</span> <span class="n">APIPipeline</span><span class="p">(</span><span class="s2">&quot;https://api.example.com&quot;</span><span class="p">,</span> <span class="n">max_workers</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">pipeline</span><span class="o">.</span><span class="n">collect_team_data</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">Collected complete data for </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="si">}</span><span class="s2"> members&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Cache contains </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">pipeline</span><span class="o">.</span><span class="n">cache</span><span class="p">)</span><span class="si">}</span><span class="s2"> entries&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="handling-incremental-updates">Handling Incremental Updates</h3>
+<p>What if you want to update just one team's data?</p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">IncrementalPipeline</span><span class="p">(</span><span class="n">APIPipeline</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Pipeline that supports incremental updates.&quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">base_url</span><span class="p">,</span> <span class="n">cache_file</span><span class="o">=</span><span class="s1">&#39;cache.json&#39;</span><span class="p">,</span> <span class="n">max_workers</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">base_url</span><span class="p">,</span> <span class="n">max_workers</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cache_file</span> <span class="o">=</span> <span class="n">cache_file</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">load_cache</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">load_cache</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Load cache from disk.&quot;&quot;&quot;</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cache_file</span><span class="p">,</span> <span class="s1">&#39;r&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">cache</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Loaded </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cache</span><span class="p">)</span><span class="si">}</span><span class="s2"> cached entries&quot;</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">FileNotFoundError</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">cache</span> <span class="o">=</span> <span class="p">{}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">save_cache</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Save cache to disk.&quot;&quot;&quot;</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cache_file</span><span class="p">,</span> <span class="s1">&#39;w&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cache</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Saved </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cache</span><span class="p">)</span><span class="si">}</span><span class="s2"> entries to cache&quot;</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">invalidate_team</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">team_id</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Remove team and its members from cache.&quot;&quot;&quot;</span>
+        <span class="n">keys_to_remove</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">k</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">cache</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span>
+            <span class="k">if</span> <span class="sa">f</span><span class="s1">&#39;/teams/</span><span class="si">{</span><span class="n">team_id</span><span class="si">}</span><span class="s1">&#39;</span> <span class="ow">in</span> <span class="n">k</span>
+        <span class="p">]</span>
+        <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">keys_to_remove</span><span class="p">:</span>
+            <span class="k">del</span> <span class="bp">self</span><span class="o">.</span><span class="n">cache</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Invalidated </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">keys_to_remove</span><span class="p">)</span><span class="si">}</span><span class="s2"> cache entries&quot;</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">update_team</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">team_id</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Update just one team&#39;s data.&quot;&quot;&quot;</span>
+        <span class="c1"># Invalidate old data</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">invalidate_team</span><span class="p">(</span><span class="n">team_id</span><span class="p">)</span>
+
+        <span class="c1"># Fetch fresh data</span>
+        <span class="n">team_url</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">base_url</span><span class="si">}</span><span class="s2">/api/teams/</span><span class="si">{</span><span class="n">team_id</span><span class="si">}</span><span class="s2">&quot;</span>
+        <span class="n">team_data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fetch_with_cache</span><span class="p">(</span><span class="n">team_url</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">team_data</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">[]</span>
+
+        <span class="c1"># Fetch member details</span>
+        <span class="n">member_urls</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">base_url</span><span class="si">}</span><span class="s2">/api/teams/</span><span class="si">{</span><span class="n">team_id</span><span class="si">}</span><span class="s2">/members/</span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">&#39;id&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span>
+            <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">team_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;members&#39;</span><span class="p">,</span> <span class="p">[])</span>
+        <span class="p">]</span>
+
+        <span class="n">member_details</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fetch_level</span><span class="p">(</span><span class="n">member_urls</span><span class="p">,</span> <span class="n">show_progress</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+        <span class="c1"># Save updated cache</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">save_cache</span><span class="p">()</span>
+
+        <span class="k">return</span> <span class="n">member_details</span>
+
+<span class="c1"># Use it</span>
+<span class="n">pipeline</span> <span class="o">=</span> <span class="n">IncrementalPipeline</span><span class="p">(</span><span class="s2">&quot;https://api.example.com&quot;</span><span class="p">)</span>
+
+<span class="c1"># Full update</span>
+<span class="n">all_data</span> <span class="o">=</span> <span class="n">pipeline</span><span class="o">.</span><span class="n">collect_team_data</span><span class="p">()</span>
+<span class="n">pipeline</span><span class="o">.</span><span class="n">save_cache</span><span class="p">()</span>
+
+<span class="c1"># Later: update just one team</span>
+<span class="n">updated</span> <span class="o">=</span> <span class="n">pipeline</span><span class="o">.</span><span class="n">update_team</span><span class="p">(</span><span class="s1">&#39;team_1&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Updated </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">updated</span><span class="p">)</span><span class="si">}</span><span class="s2"> members&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="production-considerations">Production Considerations</h3>
+<p>Let's add monitoring and rate limiting:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timedelta</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ProductionPipeline</span><span class="p">(</span><span class="n">IncrementalPipeline</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Production-ready pipeline with monitoring.&quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">base_url</span><span class="p">,</span> <span class="n">cache_file</span><span class="o">=</span><span class="s1">&#39;cache.json&#39;</span><span class="p">,</span>
+                 <span class="n">max_workers</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">rate_limit_per_second</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">base_url</span><span class="p">,</span> <span class="n">cache_file</span><span class="p">,</span> <span class="n">max_workers</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">rate_limit</span> <span class="o">=</span> <span class="n">rate_limit_per_second</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">request_times</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="c1"># Set up logging</span>
+        <span class="n">logging</span><span class="o">.</span><span class="n">basicConfig</span><span class="p">(</span>
+            <span class="n">filename</span><span class="o">=</span><span class="s1">&#39;pipeline.log&#39;</span><span class="p">,</span>
+            <span class="n">level</span><span class="o">=</span><span class="n">logging</span><span class="o">.</span><span class="n">INFO</span><span class="p">,</span>
+            <span class="nb">format</span><span class="o">=</span><span class="s1">&#39;</span><span class="si">%(asctime)s</span><span class="s1"> - </span><span class="si">%(levelname)s</span><span class="s1"> - </span><span class="si">%(message)s</span><span class="s1">&#39;</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_wait_for_rate_limit</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Ensure we don&#39;t exceed rate limit.&quot;&quot;&quot;</span>
+        <span class="n">now</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+
+        <span class="c1"># Remove requests older than 1 second</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">request_times</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">t</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">request_times</span>
+            <span class="k">if</span> <span class="n">now</span> <span class="o">-</span> <span class="n">t</span> <span class="o">&lt;</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">seconds</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="p">]</span>
+
+        <span class="c1"># If at limit, wait</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">request_times</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rate_limit</span><span class="p">:</span>
+            <span class="n">sleep_time</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="p">(</span><span class="n">now</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">request_times</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">sleep_time</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">sleep_time</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">request_times</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">now</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">fetch_with_cache</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">url</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Fetch with rate limiting and logging.&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_wait_for_rate_limit</span><span class="p">()</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Fetching: </span><span class="si">{</span><span class="n">url</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">fetch_with_cache</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Success: </span><span class="si">{</span><span class="n">url</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">data</span>
+
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Failed: </span><span class="si">{</span><span class="n">url</span><span class="si">}</span><span class="s2"> - </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="k">raise</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">collect_team_data</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Collect with timing information.&quot;&quot;&quot;</span>
+        <span class="n">start_time</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Starting data collection&quot;</span><span class="p">)</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">collect_team_data</span><span class="p">()</span>
+
+            <span class="n">duration</span> <span class="o">=</span> <span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span> <span class="o">-</span> <span class="n">start_time</span><span class="p">)</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">&quot;Completed: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="si">}</span><span class="s2"> records in </span><span class="si">{</span><span class="n">duration</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">s&quot;</span>
+            <span class="p">)</span>
+
+            <span class="k">return</span> <span class="n">data</span>
+
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Collection failed: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="k">raise</span>
+
+<span class="c1"># Use it</span>
+<span class="n">pipeline</span> <span class="o">=</span> <span class="n">ProductionPipeline</span><span class="p">(</span>
+    <span class="s2">&quot;https://api.example.com&quot;</span><span class="p">,</span>
+    <span class="n">max_workers</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+    <span class="n">rate_limit_per_second</span><span class="o">=</span><span class="mi">10</span>
+<span class="p">)</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="n">pipeline</span><span class="o">.</span><span class="n">collect_team_data</span><span class="p">()</span>
+</code></pre></div>
+
+<h3 id="lessons-learned_2">Lessons Learned</h3>
+<ol>
+<li><strong>Start sequential</strong>: The naive nested loop approach worked and was easy to understand</li>
+<li><strong>Add error handling before optimization</strong>: Robust code &gt; fast code</li>
+<li><strong>Parallelize wisely</strong>: ThreadPoolExecutor made it 10x faster with minimal complexity</li>
+<li><strong>Cache aggressively</strong>: Repeated requests are wasteful</li>
+<li><strong>Make it incremental</strong>: Production systems need partial updates</li>
+<li><strong>Monitor everything</strong>: Logging reveals issues before users do</li>
+</ol>
+<h3 id="your-turn-extend-it_1">Your Turn: Extend It</h3>
+<p>Try these challenges:</p>
+<ol>
+<li><strong>Add retry with exponential backoff</strong> for transient failures</li>
+<li><strong>Implement pagination</strong> for APIs that return data in pages</li>
+<li><strong>Add a progress bar</strong> using the <code>tqdm</code> library</li>
+<li><strong>Handle authentication</strong> tokens that expire</li>
+<li><strong>Write tests</strong> using <code>responses</code> library to mock API calls</li>
+</ol>
+<p>Example test structure:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">responses</span>
+
+<span class="nd">@responses</span><span class="o">.</span><span class="n">activate</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_handles_empty_teams</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Ensure pipeline handles empty team list.&quot;&quot;&quot;</span>
+    <span class="n">responses</span><span class="o">.</span><span class="n">add</span><span class="p">(</span>
+        <span class="n">responses</span><span class="o">.</span><span class="n">GET</span><span class="p">,</span>
+        <span class="s1">&#39;https://api.example.com/api/teams&#39;</span><span class="p">,</span>
+        <span class="n">json</span><span class="o">=</span><span class="p">[],</span>
+        <span class="n">status</span><span class="o">=</span><span class="mi">200</span>
+    <span class="p">)</span>
+
+    <span class="n">pipeline</span> <span class="o">=</span> <span class="n">APIPipeline</span><span class="p">(</span><span class="s1">&#39;https://api.example.com&#39;</span><span class="p">)</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">pipeline</span><span class="o">.</span><span class="n">collect_team_data</span><span class="p">()</span>
+
+    <span class="k">assert</span> <span class="n">data</span> <span class="o">==</span> <span class="p">[]</span>
+
+<span class="nd">@responses</span><span class="o">.</span><span class="n">activate</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_handles_team_with_no_members</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Ensure pipeline handles teams without members.&quot;&quot;&quot;</span>
+    <span class="n">responses</span><span class="o">.</span><span class="n">add</span><span class="p">(</span>
+        <span class="n">responses</span><span class="o">.</span><span class="n">GET</span><span class="p">,</span>
+        <span class="s1">&#39;https://api.example.com/api/teams&#39;</span><span class="p">,</span>
+        <span class="n">json</span><span class="o">=</span><span class="p">[{</span><span class="s1">&#39;id&#39;</span><span class="p">:</span> <span class="s1">&#39;team_1&#39;</span><span class="p">,</span> <span class="s1">&#39;name&#39;</span><span class="p">:</span> <span class="s1">&#39;Empty Team&#39;</span><span class="p">}],</span>
+        <span class="n">status</span><span class="o">=</span><span class="mi">200</span>
+    <span class="p">)</span>
+    <span class="n">responses</span><span class="o">.</span><span class="n">add</span><span class="p">(</span>
+        <span class="n">responses</span><span class="o">.</span><span class="n">GET</span><span class="p">,</span>
+        <span class="s1">&#39;https://api.example.com/api/teams/team_1&#39;</span><span class="p">,</span>
+        <span class="n">json</span><span class="o">=</span><span class="p">{</span><span class="s1">&#39;id&#39;</span><span class="p">:</span> <span class="s1">&#39;team_1&#39;</span><span class="p">,</span> <span class="s1">&#39;name&#39;</span><span class="p">:</span> <span class="s1">&#39;Empty Team&#39;</span><span class="p">,</span> <span class="s1">&#39;members&#39;</span><span class="p">:</span> <span class="p">[]},</span>
+        <span class="n">status</span><span class="o">=</span><span class="mi">200</span>
+    <span class="p">)</span>
+
+    <span class="n">pipeline</span> <span class="o">=</span> <span class="n">APIPipeline</span><span class="p">(</span><span class="s1">&#39;https://api.example.com&#39;</span><span class="p">)</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">pipeline</span><span class="o">.</span><span class="n">collect_team_data</span><span class="p">()</span>
+
+    <span class="k">assert</span> <span class="n">data</span> <span class="o">==</span> <span class="p">[]</span>
+</code></pre></div>
+
+<hr />
+<h2 id="reflection-on-part-vii">Reflection on Part VII</h2>
+<h3 id="what-we-learned-across-all-three-case-studies">What We Learned Across All Three Case Studies</h3>
+<p><strong>The Pattern of Mastery:</strong></p>
+<ol>
+<li><strong>Explore first</strong> (Rule #1: The Designer's Mind)</li>
+<li>Log analyzer: We examined the JSON structure before writing extraction code</li>
+<li>Doc generator: We parsed sample files to understand AST node relationships</li>
+<li>
+<p>API pipeline: We made single requests before building the full traversal</p>
+</li>
+<li>
+<p><strong>Simple, then elegant</strong> (Rule #2: The Path to Wisdom)</p>
+</li>
+<li>Log analyzer: Basic recursive search → Generic field extraction</li>
+<li>Doc generator: Direct child access → Reusable extractor class</li>
+<li>
+<p>API pipeline: Nested loops → Parallel fetching with caching</p>
+</li>
+<li>
+<p><strong>Code as a living thing</strong> (Rule #3: The Living Code)</p>
+</li>
+<li>We refactored live in each case study</li>
+<li>Showed where assumptions broke</li>
+<li>
+<p>Improved incrementally based on what we learned</p>
+</li>
+<li>
+<p><strong>Tests reveal purpose</strong> (Rule #4: The Virtuous Flaw)</p>
+</li>
+<li>Log analyzer: Tested irregular data structures</li>
+<li>Doc generator: Tested functions without docstrings</li>
+<li>
+<p>API pipeline: Tested error handling and retries</p>
+</li>
+<li>
+<p><strong>Build incrementally</strong> (Rule #5: The Gentle Ascent)</p>
+</li>
+<li>Each case study had working code after every step</li>
+<li>No "wait until the end to see if it works"</li>
+<li>
+<p>Each addition built on proven foundation</p>
+</li>
+<li>
+<p><strong>Introduce concepts slowly</strong> (Rule #6: The Unburdened Mind)</p>
+</li>
+<li>Started with familiar patterns (recursion, loops)</li>
+<li>Added parallel execution only when needed</li>
+<li>Introduced caching, logging, and monitoring one at a time</li>
+</ol>
+<h3 id="the-universal-lessons">The Universal Lessons</h3>
+<p><strong>When facing any nested data problem:</strong></p>
+<ol>
+<li><strong>Identify the pattern</strong>: Is it search, navigation, or transformation?</li>
+<li><strong>Check for libraries</strong>: Does BeautifulSoup, tree-sitter, or pandas already solve this?</li>
+<li><strong>Start simple</strong>: Get something working before optimizing</li>
+<li><strong>Handle errors early</strong>: Production means expecting failure</li>
+<li><strong>Optimize when necessary</strong>: Measure before parallelizing</li>
+<li><strong>Make it reusable</strong>: Future you will thank present you</li>
+</ol>
+<h3 id="your-next-steps">Your Next Steps</h3>
+<p>You now have three complete examples showing:</p>
+<ul>
+<li><strong>Recursive search</strong> in nested JSON (log analyzer)</li>
+<li><strong>AST traversal</strong> with direct access (doc generator)</li>
+<li><strong>Multi-level API navigation</strong> with parallelization (data pipeline)</li>
+</ul>
+<p>These patterns appear everywhere:</p>
+<ul>
+<li>Processing configuration files</li>
+<li>Analyzing code repositories</li>
+<li>Scraping structured websites</li>
+<li>Building ETL pipelines</li>
+<li>Creating monitoring tools</li>
+</ul>
+<p>The techniques are universal. The mindset is transferable. The practice is what makes you fluent.</p>
+<p><strong>Now go build something.</strong></p>
+        </div>
+        <div class="footer">
+            Generated on 2025-11-11 12:27:35 | Made with ❤️ by GitHub Pages Generator
+        </div>
+    </div>
+    <script>
+        // Syntax highlighting for code blocks
+        document.addEventListener('DOMContentLoaded', (event) => {
+            // Highlight code blocks
+            document.querySelectorAll('pre code').forEach((block) => {
+                hljs.highlightElement(block);
+            });
+            
+            // Add copy buttons to code blocks
+            document.querySelectorAll('pre').forEach((pre) => {
+                const button = document.createElement('button');
+                button.className = 'copy-btn';
+                button.textContent = 'Copy';
+                
+                button.addEventListener('click', () => {
+                    const code = pre.querySelector('code').textContent;
+                    navigator.clipboard.writeText(code).then(() => {
+                        button.textContent = 'Copied!';
+                        button.classList.add('copied');
+                        setTimeout(() => {
+                            button.textContent = 'Copy';
+                            button.classList.remove('copied');
+                        }, 2000);
+                    }).catch(err => {
+                        console.error('Failed to copy:', err);
+                        button.textContent = 'Error';
+                        setTimeout(() => {
+                            button.textContent = 'Copy';
+                        }, 2000);
+                    });
+                });
+                
+                pre.appendChild(button);
+            });
+        });
+    </script>
+</body>
+</html>
